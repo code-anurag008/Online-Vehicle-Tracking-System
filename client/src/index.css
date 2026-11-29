@@ -463,11 +463,19 @@ body {
 }
 
 /* Leaflet Container & Marker Styling */
+#leaflet-live-map, #leaflet-history-map {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 400px !important;
+  display: block !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
 .leaflet-container {
   width: 100% !important;
   height: 100% !important;
-  min-height: 100% !important;
-  background: #e2e8f0 !important;
+  background: #f1f5f9 !important;
 }
 
 .vehicle-marker-icon {

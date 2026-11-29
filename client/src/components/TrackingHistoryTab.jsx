@@ -41,6 +41,10 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
+    if (mapContainerRef.current._leaflet_id) {
+      delete mapContainerRef.current._leaflet_id;
+    }
+
     const map = L.map(mapContainerRef.current, {
       center: [22.5760, 88.4320],
       zoom: 13,
@@ -56,9 +60,9 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
 
     mapInstanceRef.current = map;
 
-    setTimeout(() => {
-      map.invalidateSize();
-    }, 250);
+    setTimeout(() => map.invalidateSize(), 100);
+    setTimeout(() => map.invalidateSize(), 500);
+    setTimeout(() => map.invalidateSize(), 1000);
 
     const handleResize = () => map.invalidateSize();
     window.addEventListener('resize', handleResize);
@@ -206,15 +210,18 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
   const currentPoint = historyData?.points?.[playbackIndex];
 
   return (
-    <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden', background: '#f8fafc' }}>
+    <div style={{ display: 'flex', height: 'calc(100vh - 70px)', width: '100%', overflow: 'hidden', background: '#f8fafc' }}>
       {/* Left Control Panel: Filters & Scrubber */}
       <div style={{
         width: 400,
+        minWidth: 400,
+        maxWidth: 400,
+        height: '100%',
         backgroundColor: '#ffffff',
         borderRight: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
-        zIndex: 500,
+        zIndex: 10,
         boxShadow: 'var(--shadow-sm)'
       }}>
         {/* Header */}
@@ -444,8 +451,8 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
       </div>
 
       {/* Right Leaflet History Route Map */}
-      <div style={{ flex: 1, position: 'relative', height: '100%', minHeight: '100%', overflow: 'hidden' }}>
-        <div ref={mapContainerRef} style={{ width: '100%', height: '100%', minHeight: '100%', position: 'absolute', inset: 0, zIndex: 1 }} />
+      <div style={{ flex: 1, width: 'calc(100% - 400px)', height: '100%', position: 'relative', overflow: 'hidden' }}>
+        <div ref={mapContainerRef} id="leaflet-history-map" style={{ width: '100%', height: '100%', minHeight: '500px' }} />
       </div>
     </div>
   );

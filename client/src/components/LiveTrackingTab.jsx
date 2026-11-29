@@ -78,6 +78,11 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
+    // Ensure DOM container is clean
+    if (mapContainerRef.current._leaflet_id) {
+      delete mapContainerRef.current._leaflet_id;
+    }
+
     // Center over Salt Lake Sector V, Kolkata
     const map = L.map(mapContainerRef.current, {
       center: [22.5760, 88.4320],
@@ -100,10 +105,10 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
     tileLayerRef.current = tiles;
     mapInstanceRef.current = map;
 
-    // Force Leaflet to recalculate container dimensions once DOM settles
-    setTimeout(() => {
-      map.invalidateSize();
-    }, 250);
+    // Force Leaflet to recalculate container dimensions multiple times as layout settles
+    setTimeout(() => map.invalidateSize(), 100);
+    setTimeout(() => map.invalidateSize(), 500);
+    setTimeout(() => map.invalidateSize(), 1000);
 
     const handleResize = () => map.invalidateSize();
     window.addEventListener('resize', handleResize);
@@ -248,15 +253,18 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
   const stoppedCount = vehicles.filter(v => v.status === 'Stopped').length;
 
   return (
-    <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden', background: '#f8fafc' }}>
+    <div style={{ display: 'flex', height: 'calc(100vh - 70px)', width: '100%', overflow: 'hidden', background: '#f8fafc' }}>
       {/* Left Sidebar: Fleet List & Search/Filter (DFD 8.0) */}
       <div style={{
         width: 380,
+        minWidth: 380,
+        maxWidth: 380,
+        height: '100%',
         backgroundColor: '#ffffff',
         borderRight: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
-        zIndex: 500,
+        zIndex: 10,
         boxShadow: 'var(--shadow-sm)'
       }}>
         {/* Header & Metrics */}
@@ -407,9 +415,9 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
       </div>
 
       {/* Center/Right: Interactive Leaflet Map & Floating Detail Card */}
-      <div style={{ flex: 1, position: 'relative', height: '100%', minHeight: '100%', overflow: 'hidden' }}>
-        {/* Map Container - fills container completely */}
-        <div ref={mapContainerRef} style={{ width: '100%', height: '100%', minHeight: '100%', position: 'absolute', inset: 0, zIndex: 1 }} />
+      <div style={{ flex: 1, width: 'calc(100% - 380px)', height: '100%', position: 'relative', overflow: 'hidden' }}>
+        {/* Map Container */}
+        <div ref={mapContainerRef} id="leaflet-live-map" style={{ width: '100%', height: '100%', minHeight: '500px' }} />
 
         {/* Floating Map Controls */}
         <div style={{
