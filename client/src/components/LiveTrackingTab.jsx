@@ -93,9 +93,9 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
     // Add Zoom Control at bottom right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Reliable Standard OpenStreetMap Tile Layer
+    // 100% Free Tile Layers (NO API key required)
     const streetTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-    const lightTileUrl = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+    const satelliteTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
     const tiles = L.tileLayer(streetTileUrl, {
       maxZoom: 19,
@@ -120,12 +120,12 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
     };
   }, []);
 
-  // Toggle map tiles (Standard Streets vs Voyager Light)
+  // Toggle map tiles (Standard OpenStreetMap vs Satellite View - NO API KEY REQUIRED)
   useEffect(() => {
     if (!tileLayerRef.current) return;
     const url = mapStyle === 'streets' 
       ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+      : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
     tileLayerRef.current.setUrl(url);
   }, [mapStyle]);
 
@@ -430,12 +430,12 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
         }}>
           <button 
             className="btn btn-secondary btn-sm"
-            onClick={() => setMapStyle(mapStyle === 'streets' ? 'light' : 'streets')}
+            onClick={() => setMapStyle(mapStyle === 'streets' ? 'satellite' : 'streets')}
             title="Toggle Map Style"
             style={{ background: '#ffffff', boxShadow: 'var(--shadow-md)', border: '1px solid var(--border-color)' }}
           >
             <Layers size={14} color="#2563eb" />
-            <span>{mapStyle === 'streets' ? 'Clean Light View' : 'Streets View'}</span>
+            <span>{mapStyle === 'streets' ? 'Satellite View' : 'Street View'}</span>
           </button>
 
           <button 
