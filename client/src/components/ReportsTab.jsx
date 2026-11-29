@@ -58,7 +58,7 @@ export default function ReportsTab() {
       {/* Header & Export Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff' }}>Fleet Telematics Reports</h1>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Fleet Telematics Reports</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
             Generate and export vehicle usage, route compliance, and speed violations reports (DFD 7.0)
           </p>
@@ -79,35 +79,35 @@ export default function ReportsTab() {
       {/* Fleet Overview KPI Summary Cards */}
       {summaryStats && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
-          <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+          <div style={{ background: '#ffffff', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>FLEET VEHICLES</div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#fff', marginTop: '0.25rem' }}>
+            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.25rem' }}>
               {summaryStats.totalVehicles}
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#34d399' }}>
+            <div style={{ fontSize: '0.75rem', color: '#059669' }}>
               {summaryStats.movingVehicles} Moving &bull; {summaryStats.stoppedVehicles} Stopped
             </div>
           </div>
 
-          <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+          <div style={{ background: '#ffffff', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>DEFINED ROUTES</div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--accent-sky)', marginTop: '0.25rem' }}>
+            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#2563eb', marginTop: '0.25rem' }}>
               {summaryStats.totalRoutes}
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Corridors monitored</div>
           </div>
 
-          <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+          <div style={{ background: '#ffffff', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>ACTIVE ALERTS</div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: summaryStats.activeAlerts > 0 ? '#f43f5e' : '#34d399', marginTop: '0.25rem' }}>
+            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: summaryStats.activeAlerts > 0 ? '#dc2626' : '#059669', marginTop: '0.25rem' }}>
               {summaryStats.activeAlerts}
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Requiring operator action</div>
           </div>
 
-          <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+          <div style={{ background: '#ffffff', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>FLEET HEALTH</div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#38bdf8', marginTop: '0.25rem' }}>
+            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0284c7', marginTop: '0.25rem' }}>
               99.8%
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Telematics uptime</div>
@@ -211,7 +211,7 @@ export default function ReportsTab() {
                 <tbody>
                   {reportData.data.map(v => (
                     <tr key={v.id}>
-                      <td style={{ fontWeight: 700, color: '#fff' }}>{v.reg_no}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{v.reg_no}</td>
                       <td>{v.type}</td>
                       <td>{v.driver_name}</td>
                       <td>
@@ -220,7 +220,7 @@ export default function ReportsTab() {
                         </span>
                       </td>
                       <td style={{ fontWeight: 700, color: 'var(--accent-sky)' }}>{v.distance_km} km</td>
-                      <td style={{ color: v.max_speed_kmh > 70 ? '#f43f5e' : '#fff', fontWeight: 600 }}>{v.max_speed_kmh} km/h</td>
+                      <td style={{ color: v.max_speed_kmh > 70 ? '#dc2626' : 'var(--text-primary)', fontWeight: 600 }}>{v.max_speed_kmh} km/h</td>
                       <td>{v.avg_speed_kmh} km/h</td>
                       <td>{v.moving_hours} hrs</td>
                       <td>
@@ -253,7 +253,7 @@ export default function ReportsTab() {
                   {reportData.data.map(a => (
                     <tr key={a.id}>
                       <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>#{a.id}</td>
-                      <td style={{ fontWeight: 700, color: '#fff' }}>{a.reg_no}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{a.reg_no}</td>
                       <td>{a.vehicle_type}</td>
                       <td>{a.driver_name}</td>
                       <td>
@@ -290,7 +290,7 @@ export default function ReportsTab() {
                   {reportData.data.map(r => (
                     <tr key={r.route_id}>
                       <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>#{r.route_id}</td>
-                      <td style={{ fontWeight: 700, color: '#fff' }}>{r.route_name}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{r.route_name}</td>
                       <td>{r.origin}</td>
                       <td>{r.destination}</td>
                       <td>&plusmn;{r.tolerance_meters}m</td>

@@ -65,7 +65,7 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
   const [selectedVehicle, setSelectedVehicle] = useState(null);
-  const [mapStyle, setMapStyle] = useState('dark'); // 'dark' or 'streets'
+  const [mapStyle, setMapStyle] = useState('streets'); // 'streets' or 'light'
 
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -88,30 +88,39 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
     // Add Zoom Control at bottom right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Dark Tile Layer (CartoDB Dark Matter)
-    const darkTileUrl = 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png';
-    const streetTileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    // Reliable Standard OpenStreetMap Tile Layer
+    const streetTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const lightTileUrl = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
-    const tiles = L.tileLayer(darkTileUrl, {
+    const tiles = L.tileLayer(streetTileUrl, {
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     tileLayerRef.current = tiles;
     mapInstanceRef.current = map;
 
+    // Force Leaflet to recalculate container dimensions once DOM settles
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 250);
+
+    const handleResize = () => map.invalidateSize();
+    window.addEventListener('resize', handleResize);
+
     return () => {
+      window.removeEventListener('resize', handleResize);
       map.remove();
       mapInstanceRef.current = null;
     };
   }, []);
 
-  // Toggle map tiles (Dark vs Street)
+  // Toggle map tiles (Standard Streets vs Voyager Light)
   useEffect(() => {
     if (!tileLayerRef.current) return;
-    const url = mapStyle === 'dark' 
-      ? 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const url = mapStyle === 'streets' 
+      ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
     tileLayerRef.current.setUrl(url);
   }, [mapStyle]);
 
@@ -239,20 +248,21 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
   const stoppedCount = vehicles.filter(v => v.status === 'Stopped').length;
 
   return (
-    <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden', background: '#f8fafc' }}>
       {/* Left Sidebar: Fleet List & Search/Filter (DFD 8.0) */}
       <div style={{
         width: 380,
-        backgroundColor: 'var(--bg-sidebar)',
+        backgroundColor: '#ffffff',
         borderRight: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
-        zIndex: 500
+        zIndex: 500,
+        boxShadow: 'var(--shadow-sm)'
       }}>
         {/* Header & Metrics */}
         <div style={{ padding: '1.25rem 1rem 0.75rem', borderBottom: '1px solid var(--border-color)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>Fleet Live Tracking</h2>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>Fleet Live Tracking</h2>
             <button 
               className="btn btn-secondary btn-sm" 
               onClick={fetchLiveData} 
@@ -264,17 +274,17 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
 
           {/* Quick Metrics Bar */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', marginBottom: '0.75rem' }}>
-            <div style={{ background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid var(--border-color)' }}>
+            <div style={{ background: '#f8fafc', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid var(--border-color)' }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>TOTAL</div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>{vehicles.length}</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>{vehicles.length}</div>
             </div>
-            <div style={{ background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-              <div style={{ fontSize: '0.7rem', color: '#34d399' }}>MOVING</div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#34d399' }}>{movingCount}</div>
+            <div style={{ background: '#ecfdf5', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid #a7f3d0' }}>
+              <div style={{ fontSize: '0.7rem', color: '#059669', fontWeight: 600 }}>MOVING</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#047857' }}>{movingCount}</div>
             </div>
-            <div style={{ background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-              <div style={{ fontSize: '0.7rem', color: '#fbbf24' }}>STOPPED</div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fbbf24' }}>{stoppedCount}</div>
+            <div style={{ background: '#fffbeb', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid #fde68a' }}>
+              <div style={{ fontSize: '0.7rem', color: '#b45309', fontWeight: 600 }}>STOPPED</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#b45309' }}>{stoppedCount}</div>
             </div>
           </div>
 
@@ -322,7 +332,7 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
         </div>
 
         {/* Vehicle List Items */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem', background: '#f8fafc' }}>
           {filteredVehicles.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
               No vehicles match the filter criteria.
@@ -337,14 +347,14 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
                   key={v.id}
                   onClick={() => handleSelectVehicle(v)}
                   style={{
-                    backgroundColor: isSelected ? 'var(--bg-card-hover)' : 'var(--bg-card)',
-                    border: `1px solid ${isSelected ? 'var(--accent-sky)' : isOverspeed ? 'rgba(244, 63, 94, 0.4)' : 'var(--border-color)'}`,
+                    backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                    border: `1px solid ${isSelected ? '#3b82f6' : isOverspeed ? '#fecaca' : 'var(--border-color)'}`,
                     borderRadius: 8,
                     padding: '0.75rem',
                     marginBottom: '0.5rem',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
-                    boxShadow: isSelected ? '0 0 10px rgba(56, 189, 248, 0.2)' : 'none'
+                    boxShadow: isSelected ? '0 0 8px rgba(59, 130, 246, 0.2)' : 'var(--shadow-sm)'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
@@ -353,11 +363,11 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
                         width: 28,
                         height: 28,
                         borderRadius: 6,
-                        background: 'rgba(255, 255, 255, 0.05)',
+                        background: '#eff6ff',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: 'var(--accent-sky)'
+                        color: '#2563eb'
                       }}>
                         {v.type === 'Truck' && <Truck size={15} />}
                         {v.type === 'Van' && <Truck size={15} />}
@@ -365,7 +375,7 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
                         {v.type === 'Car' && <Car size={15} />}
                       </div>
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#fff' }}>{v.reg_no}</div>
+                        <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)' }}>{v.reg_no}</div>
                         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{v.type} &bull; {v.driver_name}</div>
                       </div>
                     </div>
@@ -376,13 +386,13 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
                   </div>
 
                   {/* Speedometer & Route snippet */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: isOverspeed ? '#f43f5e' : 'var(--text-secondary)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid #f1f5f9' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: isOverspeed ? '#dc2626' : 'var(--text-secondary)' }}>
                       <Gauge size={13} />
-                      <span style={{ fontWeight: 700, color: isOverspeed ? '#f43f5e' : '#fff' }}>
+                      <span style={{ fontWeight: 700, color: isOverspeed ? '#dc2626' : 'var(--text-primary)' }}>
                         {v.current_speed ? v.current_speed.toFixed(1) : 0} km/h
                       </span>
-                      {isOverspeed && <span style={{ fontSize: '0.65rem', background: '#f43f5e', color: '#fff', padding: '0 4px', borderRadius: 2 }}>OVERSPEED</span>}
+                      {isOverspeed && <span style={{ fontSize: '0.65rem', background: '#fee2e2', color: '#b91c1c', padding: '1px 5px', borderRadius: 3, fontWeight: 700 }}>OVERSPEED</span>}
                     </div>
 
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 140 }}>
@@ -397,9 +407,9 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
       </div>
 
       {/* Center/Right: Interactive Leaflet Map & Floating Detail Card */}
-      <div style={{ flex: 1, position: 'relative', height: '100%' }}>
-        {/* Map Container */}
-        <div ref={mapContainerRef} style={{ width: '100%', height: '100%', zIndex: 1 }} />
+      <div style={{ flex: 1, position: 'relative', height: '100%', minHeight: '100%', overflow: 'hidden' }}>
+        {/* Map Container - fills container completely */}
+        <div ref={mapContainerRef} style={{ width: '100%', height: '100%', minHeight: '100%', position: 'absolute', inset: 0, zIndex: 1 }} />
 
         {/* Floating Map Controls */}
         <div style={{
@@ -412,12 +422,12 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
         }}>
           <button 
             className="btn btn-secondary btn-sm"
-            onClick={() => setMapStyle(mapStyle === 'dark' ? 'streets' : 'dark')}
-            title="Toggle Map Tile Theme"
-            style={{ backdropFilter: 'blur(8px)', background: 'rgba(19, 28, 49, 0.85)' }}
+            onClick={() => setMapStyle(mapStyle === 'streets' ? 'light' : 'streets')}
+            title="Toggle Map Style"
+            style={{ background: '#ffffff', boxShadow: 'var(--shadow-md)', border: '1px solid var(--border-color)' }}
           >
-            <Layers size={14} />
-            <span>{mapStyle === 'dark' ? 'Street View' : 'Dark Satellite'}</span>
+            <Layers size={14} color="#2563eb" />
+            <span>{mapStyle === 'streets' ? 'Clean Light View' : 'Streets View'}</span>
           </button>
 
           <button 
@@ -428,9 +438,9 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
               }
             }}
             title="Reset Map to Fleet Overview"
-            style={{ backdropFilter: 'blur(8px)', background: 'rgba(19, 28, 49, 0.85)' }}
+            style={{ background: '#ffffff', boxShadow: 'var(--shadow-md)', border: '1px solid var(--border-color)' }}
           >
-            <Maximize2 size={14} />
+            <Maximize2 size={14} color="#475569" />
             <span>Overview</span>
           </button>
         </div>
@@ -443,13 +453,12 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
             left: 24,
             right: 24,
             maxWidth: 520,
-            backgroundColor: 'rgba(19, 28, 49, 0.95)',
-            backdropFilter: 'blur(12px)',
+            backgroundColor: '#ffffff',
             border: '1px solid var(--border-color)',
             borderRadius: 12,
             padding: '1.25rem',
             zIndex: 400,
-            boxShadow: 'var(--shadow-lg)'
+            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.15)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -457,11 +466,12 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
                   width: 40,
                   height: 40,
                   borderRadius: 8,
-                  background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                  background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#fff'
+                  color: '#fff',
+                  boxShadow: '0 2px 6px rgba(37, 99, 235, 0.3)'
                 }}>
                   {selectedVehicle.type === 'Truck' && <Truck size={20} />}
                   {selectedVehicle.type === 'Van' && <Truck size={20} />}
@@ -469,7 +479,7 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
                   {selectedVehicle.type === 'Car' && <Car size={20} />}
                 </div>
                 <div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff' }}>{selectedVehicle.reg_no}</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>{selectedVehicle.reg_no}</div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                     {selectedVehicle.driver_name} &bull; {selectedVehicle.driver_phone || 'No phone'}
                   </div>
@@ -496,14 +506,14 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
 
             {/* Live Telemetry Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', marginBottom: '0.75rem' }}>
-              <div style={{ background: 'var(--bg-input)', padding: '0.5rem', borderRadius: 6 }}>
+              <div style={{ background: '#f8fafc', padding: '0.5rem', borderRadius: 6, border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>CURRENT SPEED</div>
-                <div style={{ fontSize: '1rem', fontWeight: 700, color: selectedVehicle.current_speed > selectedVehicle.speed_threshold ? '#f43f5e' : '#fff' }}>
+                <div style={{ fontSize: '1rem', fontWeight: 700, color: selectedVehicle.current_speed > selectedVehicle.speed_threshold ? '#dc2626' : 'var(--text-primary)' }}>
                   {selectedVehicle.current_speed ? selectedVehicle.current_speed.toFixed(1) : 0} <span style={{ fontSize: '0.7rem' }}>km/h</span>
                 </div>
               </div>
 
-              <div style={{ background: 'var(--bg-input)', padding: '0.5rem', borderRadius: 6 }}>
+              <div style={{ background: '#f8fafc', padding: '0.5rem', borderRadius: 6, border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>STATUS</div>
                 <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>
                   <span className={`badge badge-${selectedVehicle.status.toLowerCase()}`}>
@@ -512,14 +522,14 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
                 </div>
               </div>
 
-              <div style={{ background: 'var(--bg-input)', padding: '0.5rem', borderRadius: 6 }}>
+              <div style={{ background: '#f8fafc', padding: '0.5rem', borderRadius: 6, border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>HEADING</div>
-                <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#fff' }}>
+                <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                   {selectedVehicle.heading ? `${Math.round(selectedVehicle.heading)}°` : '0°'}
                 </div>
               </div>
 
-              <div style={{ background: 'var(--bg-input)', padding: '0.5rem', borderRadius: 6 }}>
+              <div style={{ background: '#f8fafc', padding: '0.5rem', borderRadius: 6, border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>SPEED LIMIT</div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                   {selectedVehicle.speed_threshold || 70} km/h
@@ -530,7 +540,7 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
             {/* Route & GPS Coords Info */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               <div>
-                <span style={{ color: 'var(--accent-sky)', fontWeight: 600 }}>Route: </span>
+                <span style={{ color: '#2563eb', fontWeight: 600 }}>Route: </span>
                 {selectedVehicle.route_name ? `${selectedVehicle.route_name} (Tol: ${selectedVehicle.route_tolerance_meters}m)` : 'Unassigned'}
               </div>
               <div>

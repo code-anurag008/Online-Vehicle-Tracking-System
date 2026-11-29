@@ -78,7 +78,7 @@ export default function AlertsTab({ onTrackVehicle, onAlertsUpdated }) {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff' }}>Alerts & Event Notifications</h1>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Alerts & Event Notifications</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
             Real-time automated incident detection: Overspeeding, Route Deviation, and GPS Telemetry Timeout (&gt;5m) (DFD 6.0)
           </p>
@@ -94,50 +94,50 @@ export default function AlertsTab({ onTrackVehicle, onAlertsUpdated }) {
 
       {/* KPI Stats Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>TOTAL ALERTS</span>
             <Bell size={18} color="var(--accent-sky)" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#fff', marginTop: '0.25rem' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.25rem' }}>
             {counts.total}
           </div>
-          <div style={{ fontSize: '0.75rem', color: counts.unread > 0 ? '#f43f5e' : 'var(--text-muted)' }}>
+          <div style={{ fontSize: '0.75rem', color: counts.unread > 0 ? '#dc2626' : 'var(--text-muted)' }}>
             {counts.unread} unread events
           </div>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid rgba(244, 63, 94, 0.3)' }}>
+        <div style={{ background: '#fef2f2', padding: '1rem', borderRadius: 8, border: '1px solid #fecaca', boxShadow: 'var(--shadow-sm)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.75rem', color: '#fda4af', fontWeight: 600 }}>OVERSPEED VIOLATIONS</span>
-            <AlertTriangle size={18} color="#f43f5e" />
+            <span style={{ fontSize: '0.75rem', color: '#b91c1c', fontWeight: 600 }}>OVERSPEED VIOLATIONS</span>
+            <AlertTriangle size={18} color="#dc2626" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#f43f5e', marginTop: '0.25rem' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#dc2626', marginTop: '0.25rem' }}>
             {counts.overspeed}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Exceeded speed limit</div>
+          <div style={{ fontSize: '0.75rem', color: '#991b1b' }}>Exceeded speed limit</div>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+        <div style={{ background: '#fffbeb', padding: '1rem', borderRadius: 8, border: '1px solid #fde68a', boxShadow: 'var(--shadow-sm)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.75rem', color: '#fde68a', fontWeight: 600 }}>ROUTE DEVIATIONS</span>
-            <Navigation size={18} color="#f59e0b" />
+            <span style={{ fontSize: '0.75rem', color: '#b45309', fontWeight: 600 }}>ROUTE DEVIATIONS</span>
+            <Navigation size={18} color="#d97706" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#f59e0b', marginTop: '0.25rem' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#b45309', marginTop: '0.25rem' }}>
             {counts.deviation}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Strayed outside tolerance</div>
+          <div style={{ fontSize: '0.75rem', color: '#92400e' }}>Strayed outside tolerance</div>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid rgba(56, 189, 248, 0.3)' }}>
+        <div style={{ background: '#eff6ff', padding: '1rem', borderRadius: 8, border: '1px solid #bfdbfe', boxShadow: 'var(--shadow-sm)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.75rem', color: '#bae6fd', fontWeight: 600 }}>OFFLINE TIMEOUTS</span>
-            <WifiOff size={18} color="var(--accent-sky)" />
+            <span style={{ fontSize: '0.75rem', color: '#1d4ed8', fontWeight: 600 }}>OFFLINE TIMEOUTS</span>
+            <WifiOff size={18} color="#2563eb" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--accent-sky)', marginTop: '0.25rem' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1d4ed8', marginTop: '0.25rem' }}>
             {counts.offline}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>No GPS for &gt;5 minutes</div>
+          <div style={{ fontSize: '0.75rem', color: '#1e40af' }}>No GPS for &gt;5 minutes</div>
         </div>
       </div>
 
@@ -229,12 +229,12 @@ export default function AlertsTab({ onTrackVehicle, onAlertsUpdated }) {
                       </span>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 700, color: '#fff' }}>{a.reg_no || `Vehicle #${a.vehicle_id}`}</div>
+                      <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{a.reg_no || `Vehicle #${a.vehicle_id}`}</div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                         {a.vehicle_type} &bull; {a.driver_name}
                       </div>
                     </td>
-                    <td style={{ maxWidth: 320, color: a.is_read ? 'var(--text-secondary)' : '#fff', fontWeight: a.is_read ? 400 : 500 }}>
+                    <td style={{ maxWidth: 320, color: a.is_read ? 'var(--text-muted)' : 'var(--text-primary)', fontWeight: a.is_read ? 400 : 600 }}>
                       {a.message}
                     </td>
                     <td style={{ fontWeight: 600 }}>

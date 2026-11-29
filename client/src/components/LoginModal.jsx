@@ -39,27 +39,27 @@ export default function LoginModal({ onLoginSuccess }) {
   };
 
   return (
-    <div className="modal-overlay" style={{ background: 'radial-gradient(circle at center, #131c31 0%, #070b14 100%)' }}>
-      <div className="modal-content" style={{ maxWidth: 460, border: '1px solid rgba(56, 189, 248, 0.25)', boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8), var(--shadow-glow)' }}>
+    <div className="modal-overlay" style={{ background: 'linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)' }}>
+      <div className="modal-content" style={{ maxWidth: 460, backgroundColor: '#ffffff', border: '1px solid #cbd5e1', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.08)' }}>
         <div style={{ textAlign: 'center', padding: '2rem 2rem 1.25rem' }}>
           <div style={{
             width: 52,
             height: 52,
-            background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+            background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
             borderRadius: 12,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: '#fff',
             marginBottom: '1rem',
-            boxShadow: '0 0 25px rgba(14, 165, 233, 0.5)'
+            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
           }}>
             <Navigation size={28} />
           </div>
-          <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
             Online Vehicle Tracking System
           </h2>
-          <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
+          <p style={{ fontSize: '0.825rem', color: '#64748b', marginTop: '0.35rem' }}>
             Enterprise Fleet Telematics & GPS Live Monitoring
           </p>
         </div>

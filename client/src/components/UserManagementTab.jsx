@@ -129,7 +129,7 @@ export default function UserManagementTab({ currentUser }) {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff' }}>User & Access Management</h1>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>User & Access Management</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
             Manage authorized users, assign system roles (Administrator / User), and configure account access (DFD 1.0)
           </p>
@@ -186,7 +186,7 @@ export default function UserManagementTab({ currentUser }) {
                       }}>
                         {u.role === 'admin' ? <ShieldCheck size={15} /> : <User size={15} />}
                       </div>
-                      <span style={{ fontWeight: 600, color: '#fff' }}>{u.name}</span>
+                      <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{u.name}</span>
                       {currentUser?.id === u.id && (
                         <span style={{ fontSize: '0.65rem', background: 'rgba(255,255,255,0.1)', padding: '1px 6px', borderRadius: 4 }}>
                           You

@@ -176,7 +176,7 @@ export default function RouteManagementTab({ user }) {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff' }}>Route Corridor Management</h1>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Route Corridor Management</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
             Configure predefined routes, route waypoints, assigned vehicles, and deviation tolerance corridors (DFD 4.0)
           </p>
@@ -201,7 +201,7 @@ export default function RouteManagementTab({ user }) {
             <div 
               key={r.id}
               style={{
-                backgroundColor: 'var(--bg-card)',
+                backgroundColor: '#ffffff',
                 borderRadius: 10,
                 border: '1px solid var(--border-color)',
                 padding: '1.25rem',
@@ -214,8 +214,8 @@ export default function RouteManagementTab({ user }) {
               <div>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
                   <div>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#fff' }}>{r.name}</h3>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.75rem', color: 'var(--accent-sky)', marginTop: 2 }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>{r.name}</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.75rem', color: '#2563eb', marginTop: 2 }}>
                       <span>{r.origin}</span>
                       <ArrowRight size={12} />
                       <span>{r.destination}</span>
@@ -228,7 +228,8 @@ export default function RouteManagementTab({ user }) {
 
                 {/* Assigned Vehicle */}
                 <div style={{
-                  background: 'var(--bg-input)',
+                  background: '#f8fafc',
+                  border: '1px solid var(--border-color)',
                   padding: '0.65rem 0.85rem',
                   borderRadius: 6,
                   display: 'flex',
@@ -237,8 +238,8 @@ export default function RouteManagementTab({ user }) {
                   marginBottom: '1rem',
                   fontSize: '0.8rem'
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#fff' }}>
-                    <Truck size={15} color="var(--accent-sky)" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-primary)' }}>
+                    <Truck size={15} color="#2563eb" />
                     <span style={{ fontWeight: 600 }}>
                       {r.vehicle_reg_no ? `${r.vehicle_reg_no} (${r.driver_name})` : 'Unassigned'}
                     </span>

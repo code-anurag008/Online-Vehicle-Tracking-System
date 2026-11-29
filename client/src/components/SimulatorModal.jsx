@@ -101,7 +101,8 @@ export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSi
 
           {/* Engine Status Toggle */}
           <div style={{
-            background: 'var(--bg-input)',
+            background: '#f8fafc',
+            border: '1px solid var(--border-color)',
             borderRadius: 8,
             padding: '1rem',
             display: 'flex',
@@ -110,7 +111,7 @@ export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSi
             marginBottom: '1.25rem'
           }}>
             <div>
-              <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.9rem' }}>Simulation Engine Status</div>
+              <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem' }}>Simulation Engine Status</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 {simRunning ? 'Engine is active & broadcasting real-time coordinates every 3 seconds' : 'Simulation paused'}
               </div>
@@ -127,7 +128,7 @@ export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSi
 
           {/* Anomaly Injection Box */}
           <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.5rem' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.5rem' }}>
               Test Automated Alert Triggers (SRS 3.2.6)
             </div>
 
@@ -201,7 +202,7 @@ export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSi
                 onClick={() => handleTrigger('reset')}
                 style={{ flexDirection: 'column', alignItems: 'flex-start', padding: '0.75rem' }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#fff', fontWeight: 700, fontSize: '0.85rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.85rem' }}>
                   <RotateCcw size={16} />
                   <span>Reset Vehicle to Start</span>
                 </div>
@@ -214,7 +215,7 @@ export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSi
 
           {/* Manual GPS POST Ingestion Form (Process 3.1 & 3.2 Testing) */}
           <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border-color)' }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>
               Direct GPS Hardware Telemetry Ingestion (Process 3.1 & 3.2)
             </div>
             <p style={{ fontSize: '0.725rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>

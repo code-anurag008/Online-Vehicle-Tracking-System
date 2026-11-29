@@ -49,14 +49,22 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     mapInstanceRef.current = map;
 
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 250);
+
+    const handleResize = () => map.invalidateSize();
+    window.addEventListener('resize', handleResize);
+
     return () => {
+      window.removeEventListener('resize', handleResize);
       map.remove();
       mapInstanceRef.current = null;
     };
@@ -198,19 +206,20 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
   const currentPoint = historyData?.points?.[playbackIndex];
 
   return (
-    <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden', background: '#f8fafc' }}>
       {/* Left Control Panel: Filters & Scrubber */}
       <div style={{
         width: 400,
-        backgroundColor: 'var(--bg-sidebar)',
+        backgroundColor: '#ffffff',
         borderRight: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
-        zIndex: 500
+        zIndex: 500,
+        boxShadow: 'var(--shadow-sm)'
       }}>
         {/* Header */}
         <div style={{ padding: '1.25rem 1rem 1rem', borderBottom: '1px solid var(--border-color)' }}>
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#fff', marginBottom: '0.25rem' }}>
+          <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
             Tracking History & Playback
           </h2>
           <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -264,25 +273,25 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
 
         {/* Metrics Summary Strip */}
         {historyData?.metrics && (
-          <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-card)' }}>
+          <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', background: '#ffffff' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', textAlign: 'center' }}>
-              <div style={{ background: 'var(--bg-input)', padding: '0.4rem', borderRadius: 6 }}>
+              <div style={{ background: '#f8fafc', padding: '0.4rem', borderRadius: 6, border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>DISTANCE</div>
-                <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--accent-sky)' }}>
+                <div style={{ fontSize: '1rem', fontWeight: 700, color: '#2563eb' }}>
                   {historyData.metrics.totalDistanceKm} <span style={{ fontSize: '0.65rem' }}>km</span>
                 </div>
               </div>
 
-              <div style={{ background: 'var(--bg-input)', padding: '0.4rem', borderRadius: 6 }}>
+              <div style={{ background: '#f8fafc', padding: '0.4rem', borderRadius: 6, border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>MAX SPEED</div>
-                <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f43f5e' }}>
+                <div style={{ fontSize: '1rem', fontWeight: 700, color: '#dc2626' }}>
                   {historyData.metrics.maxSpeed} <span style={{ fontSize: '0.65rem' }}>km/h</span>
                 </div>
               </div>
 
-              <div style={{ background: 'var(--bg-input)', padding: '0.4rem', borderRadius: 6 }}>
+              <div style={{ background: '#f8fafc', padding: '0.4rem', borderRadius: 6, border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>AVG SPEED</div>
-                <div style={{ fontSize: '1rem', fontWeight: 700, color: '#34d399' }}>
+                <div style={{ fontSize: '1rem', fontWeight: 700, color: '#059669' }}>
                   {historyData.metrics.avgSpeed} <span style={{ fontSize: '0.65rem' }}>km/h</span>
                 </div>
               </div>
@@ -292,9 +301,9 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
 
         {/* Interactive Playback Scrubber Control */}
         {historyData?.points && historyData.points.length > 0 && (
-          <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', background: '#0a101f' }}>
+          <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', background: '#f8fafc' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#fff' }}>Route Playback Scrubber</div>
+              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)' }}>Route Playback Scrubber</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 Point {playbackIndex + 1} / {historyData.points.length}
               </div>
@@ -309,7 +318,7 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
               onChange={(e) => {
                 setPlaybackIndex(parseInt(e.target.value, 10));
               }}
-              style={{ width: '100%', accentColor: 'var(--accent-sky)', cursor: 'pointer', marginBottom: '0.75rem' }}
+              style={{ width: '100%', accentColor: '#2563eb', cursor: 'pointer', marginBottom: '0.75rem' }}
             />
 
             {/* Scrubber Buttons */}
@@ -355,7 +364,8 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
               <div style={{
                 marginTop: '0.75rem',
                 padding: '0.5rem',
-                background: 'var(--bg-card)',
+                background: '#ffffff',
+                border: '1px solid var(--border-color)',
                 borderRadius: 6,
                 fontSize: '0.75rem',
                 display: 'grid',
@@ -364,11 +374,11 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
               }}>
                 <div>
                   <span style={{ color: 'var(--text-muted)' }}>Speed: </span>
-                  <span style={{ fontWeight: 700, color: '#fff' }}>{currentPoint.speed?.toFixed(1)} km/h</span>
+                  <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{currentPoint.speed?.toFixed(1)} km/h</span>
                 </div>
                 <div>
                   <span style={{ color: 'var(--text-muted)' }}>Status: </span>
-                  <span style={{ fontWeight: 600, color: currentPoint.status === 'Moving' ? '#34d399' : '#fbbf24' }}>
+                  <span style={{ fontWeight: 600, color: currentPoint.status === 'Moving' ? '#059669' : '#b45309' }}>
                     {currentPoint.status}
                   </span>
                 </div>
@@ -381,7 +391,7 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
         )}
 
         {/* Historical Telemetry Logs Table */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem', background: '#ffffff' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
             Waypoint Logs ({historyData?.points?.length || 0})
           </div>
@@ -403,8 +413,8 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
                   style={{
                     padding: '0.45rem 0.65rem',
                     borderRadius: 6,
-                    background: playbackIndex === idx ? 'var(--bg-card-hover)' : 'var(--bg-card)',
-                    border: `1px solid ${playbackIndex === idx ? 'var(--accent-sky)' : 'transparent'}`,
+                    background: playbackIndex === idx ? '#eff6ff' : '#ffffff',
+                    border: `1px solid ${playbackIndex === idx ? '#3b82f6' : 'var(--border-color)'}`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -413,13 +423,13 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
                   }}
                 >
                   <div>
-                    <div style={{ color: '#fff', fontWeight: 600 }}>{pt.timestamp}</div>
+                    <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{pt.timestamp}</div>
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>
                       {pt.latitude?.toFixed(4)}, {pt.longitude?.toFixed(4)}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontWeight: 700, color: pt.speed > 60 ? '#f43f5e' : '#fff' }}>
+                    <div style={{ fontWeight: 700, color: pt.speed > 60 ? '#dc2626' : 'var(--text-primary)' }}>
                       {pt.speed?.toFixed(1)} km/h
                     </div>
                     <span className={`badge badge-${pt.status?.toLowerCase()}`} style={{ fontSize: '0.65rem', padding: '1px 5px' }}>
@@ -434,8 +444,8 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
       </div>
 
       {/* Right Leaflet History Route Map */}
-      <div style={{ flex: 1, position: 'relative', height: '100%' }}>
-        <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
+      <div style={{ flex: 1, position: 'relative', height: '100%', minHeight: '100%', overflow: 'hidden' }}>
+        <div ref={mapContainerRef} style={{ width: '100%', height: '100%', minHeight: '100%', position: 'absolute', inset: 0, zIndex: 1 }} />
       </div>
     </div>
   );

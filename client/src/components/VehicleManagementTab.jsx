@@ -134,7 +134,7 @@ export default function VehicleManagementTab({ user, onTrackVehicle }) {
       {/* Header & Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff' }}>Vehicle Fleet Management</h1>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Vehicle Fleet Management</h1>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
             Manage fleet vehicles, monitor registration, assign drivers, and configure speed thresholds (DFD 2.0 & 8.0)
           </p>
@@ -235,7 +235,7 @@ export default function VehicleManagementTab({ user, onTrackVehicle }) {
               vehicles.map(v => (
                 <tr key={v.id}>
                   <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>#{v.id}</td>
-                  <td style={{ fontWeight: 700, color: '#fff' }}>
+                  <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <div style={{
                         width: 26,
@@ -253,12 +253,12 @@ export default function VehicleManagementTab({ user, onTrackVehicle }) {
                     </div>
                   </td>
                   <td>
-                    <span style={{ fontSize: '0.8rem', background: 'rgba(255, 255, 255, 0.05)', padding: '2px 8px', borderRadius: 4 }}>
+                    <span style={{ fontSize: '0.8rem', background: '#f1f5f9', color: 'var(--text-secondary)', padding: '2px 8px', borderRadius: 4 }}>
                       {v.type}
                     </span>
                   </td>
                   <td>
-                    <div style={{ fontWeight: 600, color: '#fff' }}>{v.driver_name}</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{v.driver_name}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{v.driver_phone || 'No phone'}</div>
                   </td>
                   <td>

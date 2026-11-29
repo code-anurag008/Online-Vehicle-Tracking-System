@@ -37,8 +37,8 @@ export default function Navbar({
           <Navigation size={20} />
         </div>
         <div>
-          <span style={{ color: '#fff', fontWeight: 800 }}>Fleet</span>
-          <span style={{ color: 'var(--accent-sky)', fontWeight: 600 }}>Track</span>
+          <span style={{ color: '#0f172a', fontWeight: 800 }}>Fleet</span>
+          <span style={{ color: '#2563eb', fontWeight: 700 }}>Track</span>
           <span style={{ fontSize: '0.7rem', display: 'block', color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
             Online Vehicle Tracking System
           </span>
@@ -167,7 +167,7 @@ export default function Navbar({
           <button 
             className="user-badge" 
             onClick={() => setProfileOpen(!profileOpen)}
-            style={{ background: 'none', border: '1px solid var(--border-color)', cursor: 'pointer', color: '#fff' }}
+            style={{ background: '#ffffff', border: '1px solid var(--border-color)', cursor: 'pointer', color: 'var(--text-primary)' }}
           >
             {user?.role === 'admin' ? (
               <ShieldCheck size={16} color="#c084fc" />
