@@ -1,0 +1,545 @@
+import React, { useState, useEffect, useRef } from 'react';
+import L from 'leaflet';
+import { 
+  Search, 
+  Filter, 
+  Truck, 
+  Car, 
+  Bus, 
+  MapPin, 
+  Gauge, 
+  Compass, 
+  Phone, 
+  Clock, 
+  AlertTriangle, 
+  Maximize2,
+  RefreshCw,
+  Layers,
+  ChevronRight,
+  ShieldCheck,
+  Eye
+} from 'lucide-react';
+import api from '../services/api';
+
+// Create custom SVG Leaflet Marker
+function createVehicleIcon(type, status, heading = 0) {
+  let statusClass = 'moving';
+  if (status === 'Stopped') statusClass = 'stopped';
+  if (status === 'Maintenance' || status === 'Inactive') statusClass = 'maintenance';
+
+  let iconSvg = '';
+  if (type === 'Truck') {
+    iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>`;
+  } else if (type === 'Bus') {
+    iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M8 15h.01"/><path d="M16 15h.01"/><path d="M6 19v2"/><path d="M18 19v2"/></svg>`;
+  } else if (type === 'Van') {
+    iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1 .4-1 1v7c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`;
+  } else {
+    // Car
+    iconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1 .4-1 1v7c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>`;
+  }
+
+  const html = `
+    <div class="marker-pin-wrapper">
+      <div class="marker-halo" style="background-color: ${status === 'Moving' ? '#10b981' : status === 'Stopped' ? '#f59e0b' : '#64748b'};"></div>
+      <div class="marker-inner ${statusClass}">
+        <div class="marker-heading-arrow" style="transform: rotate(${heading}deg); transform-origin: center bottom;"></div>
+        ${iconSvg}
+      </div>
+    </div>
+  `;
+
+  return L.divIcon({
+    html,
+    className: 'vehicle-marker-icon',
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    popupAnchor: [0, -22]
+  });
+}
+
+export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
+  const [vehicles, setVehicles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [typeFilter, setTypeFilter] = useState('All');
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [mapStyle, setMapStyle] = useState('dark'); // 'dark' or 'streets'
+
+  const mapContainerRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const markersRef = useRef(new Map());
+  const routeLayerRef = useRef(null);
+  const toleranceLayerRef = useRef(null);
+  const tileLayerRef = useRef(null);
+
+  // Initialize Leaflet Map
+  useEffect(() => {
+    if (!mapContainerRef.current || mapInstanceRef.current) return;
+
+    // Center over Salt Lake Sector V, Kolkata
+    const map = L.map(mapContainerRef.current, {
+      center: [22.5760, 88.4320],
+      zoom: 13,
+      zoomControl: false
+    });
+
+    // Add Zoom Control at bottom right
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    // Dark Tile Layer (CartoDB Dark Matter)
+    const darkTileUrl = 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png';
+    const streetTileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+    const tiles = L.tileLayer(darkTileUrl, {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    }).addTo(map);
+
+    tileLayerRef.current = tiles;
+    mapInstanceRef.current = map;
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+    };
+  }, []);
+
+  // Toggle map tiles (Dark vs Street)
+  useEffect(() => {
+    if (!tileLayerRef.current) return;
+    const url = mapStyle === 'dark' 
+      ? 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png'
+      : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    tileLayerRef.current.setUrl(url);
+  }, [mapStyle]);
+
+  // Fetch Live Telemetry Data
+  const fetchLiveData = async () => {
+    try {
+      const data = await api.getLiveTracking();
+      setVehicles(data);
+
+      // Update map markers
+      if (mapInstanceRef.current) {
+        updateMarkers(data);
+      }
+    } catch (err) {
+      console.error('Failed to poll live telemetry:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLiveData();
+    const interval = setInterval(fetchLiveData, 3000); // 3-second live refresh
+    return () => clearInterval(interval);
+  }, []);
+
+  // Update Leaflet markers dynamically without full redraw
+  const updateMarkers = (vList) => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    const currentIds = new Set();
+
+    for (const v of vList) {
+      if (!v.current_latitude || !v.current_longitude) continue;
+      currentIds.add(v.id);
+
+      const latLng = [v.current_latitude, v.current_longitude];
+      const icon = createVehicleIcon(v.type, v.status, v.heading);
+
+      if (markersRef.current.has(v.id)) {
+        const marker = markersRef.current.get(v.id);
+        marker.setLatLng(latLng);
+        marker.setIcon(icon);
+      } else {
+        const marker = L.marker(latLng, { icon }).addTo(map);
+
+        marker.on('click', () => {
+          handleSelectVehicle(v);
+        });
+
+        markersRef.current.set(v.id, marker);
+      }
+    }
+
+    // Clean removed markers
+    for (const [id, marker] of markersRef.current.entries()) {
+      if (!currentIds.has(id)) {
+        marker.remove();
+        markersRef.current.delete(id);
+      }
+    }
+  };
+
+  // Draw active route polyline & tolerance buffer zone
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    // Clear previous route layers
+    if (routeLayerRef.current) {
+      routeLayerRef.current.remove();
+      routeLayerRef.current = null;
+    }
+    if (toleranceLayerRef.current) {
+      toleranceLayerRef.current.remove();
+      toleranceLayerRef.current = null;
+    }
+
+    if (selectedVehicle && selectedVehicle.waypoints && selectedVehicle.waypoints.length > 1) {
+      const latLngs = selectedVehicle.waypoints.map(pt => [pt.lat, pt.lng]);
+
+      // Route Tolerance Corridor Buffer (SRS 3.2.6 & DFD 4.0 requirement)
+      const toleranceMeters = selectedVehicle.route_tolerance_meters || 200;
+      toleranceLayerRef.current = L.polyline(latLngs, {
+        color: '#38bdf8',
+        weight: Math.max(12, toleranceMeters / 15),
+        opacity: 0.2,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(map);
+
+      // Core Route Path
+      routeLayerRef.current = L.polyline(latLngs, {
+        color: '#0ea5e9',
+        weight: 4,
+        opacity: 0.9,
+        dashArray: '6, 8'
+      }).addTo(map);
+    }
+  }, [selectedVehicle]);
+
+  const handleSelectVehicle = (v) => {
+    setSelectedVehicle(v);
+    if (mapInstanceRef.current && v.current_latitude && v.current_longitude) {
+      mapInstanceRef.current.flyTo([v.current_latitude, v.current_longitude], 15, {
+        duration: 1.2
+      });
+    }
+  };
+
+  // Filter vehicles (DFD 8.0: Search & Filter Vehicles)
+  const filteredVehicles = vehicles.filter(v => {
+    const matchesSearch = 
+      v.reg_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      v.driver_name.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === 'All' || v.status === statusFilter;
+    const matchesType = typeFilter === 'All' || v.type === typeFilter;
+
+    return matchesSearch && matchesStatus && matchesType;
+  });
+
+  const movingCount = vehicles.filter(v => v.status === 'Moving').length;
+  const stoppedCount = vehicles.filter(v => v.status === 'Stopped').length;
+
+  return (
+    <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden' }}>
+      {/* Left Sidebar: Fleet List & Search/Filter (DFD 8.0) */}
+      <div style={{
+        width: 380,
+        backgroundColor: 'var(--bg-sidebar)',
+        borderRight: '1px solid var(--border-color)',
+        display: 'flex',
+        flexDirection: 'column',
+        zIndex: 500
+      }}>
+        {/* Header & Metrics */}
+        <div style={{ padding: '1.25rem 1rem 0.75rem', borderBottom: '1px solid var(--border-color)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>Fleet Live Tracking</h2>
+            <button 
+              className="btn btn-secondary btn-sm" 
+              onClick={fetchLiveData} 
+              title="Refresh Telemetry"
+            >
+              <RefreshCw size={13} />
+            </button>
+          </div>
+
+          {/* Quick Metrics Bar */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', marginBottom: '0.75rem' }}>
+            <div style={{ background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid var(--border-color)' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>TOTAL</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>{vehicles.length}</div>
+            </div>
+            <div style={{ background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+              <div style={{ fontSize: '0.7rem', color: '#34d399' }}>MOVING</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#34d399' }}>{movingCount}</div>
+            </div>
+            <div style={{ background: 'var(--bg-card)', padding: '0.5rem', borderRadius: 6, textAlign: 'center', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+              <div style={{ fontSize: '0.7rem', color: '#fbbf24' }}>STOPPED</div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fbbf24' }}>{stoppedCount}</div>
+            </div>
+          </div>
+
+          {/* Search Input (DFD 8.0) */}
+          <div style={{ position: 'relative', marginBottom: '0.5rem' }}>
+            <Search size={15} style={{ position: 'absolute', left: 10, top: 10, color: 'var(--text-muted)' }} />
+            <input 
+              type="text"
+              className="form-input"
+              style={{ paddingLeft: 32, fontSize: '0.8rem', padding: '0.45rem 0.45rem 0.45rem 2rem' }}
+              placeholder="Search Reg No or Driver..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          {/* Filter Pills (DFD 8.0) */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+            <select 
+              className="form-select"
+              style={{ fontSize: '0.75rem', padding: '0.35rem 0.5rem' }}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="All">All Statuses</option>
+              <option value="Moving">Moving</option>
+              <option value="Stopped">Stopped</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+
+            <select 
+              className="form-select"
+              style={{ fontSize: '0.75rem', padding: '0.35rem 0.5rem' }}
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+            >
+              <option value="All">All Types</option>
+              <option value="Truck">Truck</option>
+              <option value="Van">Van</option>
+              <option value="Car">Car</option>
+              <option value="Bus">Bus</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Vehicle List Items */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem' }}>
+          {filteredVehicles.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+              No vehicles match the filter criteria.
+            </div>
+          ) : (
+            filteredVehicles.map(v => {
+              const isSelected = selectedVehicle?.id === v.id;
+              const isOverspeed = v.current_speed > v.speed_threshold;
+
+              return (
+                <div 
+                  key={v.id}
+                  onClick={() => handleSelectVehicle(v)}
+                  style={{
+                    backgroundColor: isSelected ? 'var(--bg-card-hover)' : 'var(--bg-card)',
+                    border: `1px solid ${isSelected ? 'var(--accent-sky)' : isOverspeed ? 'rgba(244, 63, 94, 0.4)' : 'var(--border-color)'}`,
+                    borderRadius: 8,
+                    padding: '0.75rem',
+                    marginBottom: '0.5rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                    boxShadow: isSelected ? '0 0 10px rgba(56, 189, 248, 0.2)' : 'none'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <div style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 6,
+                        background: 'rgba(255, 255, 255, 0.05)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--accent-sky)'
+                      }}>
+                        {v.type === 'Truck' && <Truck size={15} />}
+                        {v.type === 'Van' && <Truck size={15} />}
+                        {v.type === 'Bus' && <Bus size={15} />}
+                        {v.type === 'Car' && <Car size={15} />}
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#fff' }}>{v.reg_no}</div>
+                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{v.type} &bull; {v.driver_name}</div>
+                      </div>
+                    </div>
+                    
+                    <span className={`badge badge-${v.status.toLowerCase()}`}>
+                      {v.status}
+                    </span>
+                  </div>
+
+                  {/* Speedometer & Route snippet */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: isOverspeed ? '#f43f5e' : 'var(--text-secondary)' }}>
+                      <Gauge size={13} />
+                      <span style={{ fontWeight: 700, color: isOverspeed ? '#f43f5e' : '#fff' }}>
+                        {v.current_speed ? v.current_speed.toFixed(1) : 0} km/h
+                      </span>
+                      {isOverspeed && <span style={{ fontSize: '0.65rem', background: '#f43f5e', color: '#fff', padding: '0 4px', borderRadius: 2 }}>OVERSPEED</span>}
+                    </div>
+
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 140 }}>
+                      {v.route_name || 'No route'}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* Center/Right: Interactive Leaflet Map & Floating Detail Card */}
+      <div style={{ flex: 1, position: 'relative', height: '100%' }}>
+        {/* Map Container */}
+        <div ref={mapContainerRef} style={{ width: '100%', height: '100%', zIndex: 1 }} />
+
+        {/* Floating Map Controls */}
+        <div style={{
+          position: 'absolute',
+          top: 16,
+          right: 16,
+          zIndex: 400,
+          display: 'flex',
+          gap: '0.5rem'
+        }}>
+          <button 
+            className="btn btn-secondary btn-sm"
+            onClick={() => setMapStyle(mapStyle === 'dark' ? 'streets' : 'dark')}
+            title="Toggle Map Tile Theme"
+            style={{ backdropFilter: 'blur(8px)', background: 'rgba(19, 28, 49, 0.85)' }}
+          >
+            <Layers size={14} />
+            <span>{mapStyle === 'dark' ? 'Street View' : 'Dark Satellite'}</span>
+          </button>
+
+          <button 
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              if (mapInstanceRef.current) {
+                mapInstanceRef.current.flyTo([22.5760, 88.4320], 13);
+              }
+            }}
+            title="Reset Map to Fleet Overview"
+            style={{ backdropFilter: 'blur(8px)', background: 'rgba(19, 28, 49, 0.85)' }}
+          >
+            <Maximize2 size={14} />
+            <span>Overview</span>
+          </button>
+        </div>
+
+        {/* Floating Selected Vehicle Telemetry Drawer (Process 3.4) */}
+        {selectedVehicle && (
+          <div style={{
+            position: 'absolute',
+            bottom: 24,
+            left: 24,
+            right: 24,
+            maxWidth: 520,
+            backgroundColor: 'rgba(19, 28, 49, 0.95)',
+            backdropFilter: 'blur(12px)',
+            border: '1px solid var(--border-color)',
+            borderRadius: 12,
+            padding: '1.25rem',
+            zIndex: 400,
+            boxShadow: 'var(--shadow-lg)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 8,
+                  background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#fff'
+                }}>
+                  {selectedVehicle.type === 'Truck' && <Truck size={20} />}
+                  {selectedVehicle.type === 'Van' && <Truck size={20} />}
+                  {selectedVehicle.type === 'Bus' && <Bus size={20} />}
+                  {selectedVehicle.type === 'Car' && <Car size={20} />}
+                </div>
+                <div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff' }}>{selectedVehicle.reg_no}</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                    {selectedVehicle.driver_name} &bull; {selectedVehicle.driver_phone || 'No phone'}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <button 
+                  className="btn btn-primary btn-sm"
+                  onClick={() => onSelectHistoryVehicle && onSelectHistoryVehicle(selectedVehicle.id)}
+                  title="View Historical Route & Playback (DFD 5.0)"
+                >
+                  <Eye size={14} />
+                  <span>View History</span>
+                </button>
+                <button 
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setSelectedVehicle(null)}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            {/* Live Telemetry Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', marginBottom: '0.75rem' }}>
+              <div style={{ background: 'var(--bg-input)', padding: '0.5rem', borderRadius: 6 }}>
+                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>CURRENT SPEED</div>
+                <div style={{ fontSize: '1rem', fontWeight: 700, color: selectedVehicle.current_speed > selectedVehicle.speed_threshold ? '#f43f5e' : '#fff' }}>
+                  {selectedVehicle.current_speed ? selectedVehicle.current_speed.toFixed(1) : 0} <span style={{ fontSize: '0.7rem' }}>km/h</span>
+                </div>
+              </div>
+
+              <div style={{ background: 'var(--bg-input)', padding: '0.5rem', borderRadius: 6 }}>
+                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>STATUS</div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>
+                  <span className={`badge badge-${selectedVehicle.status.toLowerCase()}`}>
+                    {selectedVehicle.status}
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ background: 'var(--bg-input)', padding: '0.5rem', borderRadius: 6 }}>
+                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>HEADING</div>
+                <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#fff' }}>
+                  {selectedVehicle.heading ? `${Math.round(selectedVehicle.heading)}°` : '0°'}
+                </div>
+              </div>
+
+              <div style={{ background: 'var(--bg-input)', padding: '0.5rem', borderRadius: 6 }}>
+                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>SPEED LIMIT</div>
+                <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                  {selectedVehicle.speed_threshold || 70} km/h
+                </div>
+              </div>
+            </div>
+
+            {/* Route & GPS Coords Info */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <div>
+                <span style={{ color: 'var(--accent-sky)', fontWeight: 600 }}>Route: </span>
+                {selectedVehicle.route_name ? `${selectedVehicle.route_name} (Tol: ${selectedVehicle.route_tolerance_meters}m)` : 'Unassigned'}
+              </div>
+              <div>
+                GPS: {selectedVehicle.current_latitude?.toFixed(4)}, {selectedVehicle.current_longitude?.toFixed(4)}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

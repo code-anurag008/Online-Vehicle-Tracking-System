@@ -1,0 +1,285 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Bell, 
+  AlertTriangle, 
+  Navigation, 
+  WifiOff, 
+  CheckCheck, 
+  Trash2, 
+  Eye, 
+  Filter, 
+  CheckCircle,
+  Truck,
+  Clock
+} from 'lucide-react';
+import api from '../services/api';
+
+export default function AlertsTab({ onTrackVehicle, onAlertsUpdated }) {
+  const [alerts, setAlerts] = useState([]);
+  const [counts, setCounts] = useState({ total: 0, unread: 0, overspeed: 0, deviation: 0, offline: 0 });
+  const [loading, setLoading] = useState(true);
+  const [alertTypeFilter, setAlertTypeFilter] = useState('All');
+  const [unreadOnly, setUnreadOnly] = useState(false);
+
+  const fetchAlerts = async () => {
+    try {
+      setLoading(true);
+      const data = await api.getAlerts({
+        alertType: alertTypeFilter,
+        unreadOnly: unreadOnly
+      });
+      setAlerts(data.alerts);
+      setCounts(data.counts);
+      if (onAlertsUpdated) {
+        onAlertsUpdated(data.counts.unread);
+      }
+    } catch (err) {
+      console.error('Failed to fetch alerts:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAlerts();
+    const interval = setInterval(fetchAlerts, 4000);
+    return () => clearInterval(interval);
+  }, [alertTypeFilter, unreadOnly]);
+
+  const handleMarkRead = async (id) => {
+    try {
+      await api.markAlertRead(id);
+      fetchAlerts();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await api.markAllAlertsRead();
+      fetchAlerts();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await api.deleteAlert(id);
+      fetchAlerts();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div style={{ padding: '1.5rem', height: '100%', overflowY: 'auto' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+        <div>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#fff' }}>Alerts & Event Notifications</h1>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+            Real-time automated incident detection: Overspeeding, Route Deviation, and GPS Telemetry Timeout (&gt;5m) (DFD 6.0)
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button className="btn btn-secondary btn-sm" onClick={handleMarkAllRead}>
+            <CheckCheck size={14} />
+            <span>Mark All Read</span>
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Stats Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid var(--border-color)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>TOTAL ALERTS</span>
+            <Bell size={18} color="var(--accent-sky)" />
+          </div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#fff', marginTop: '0.25rem' }}>
+            {counts.total}
+          </div>
+          <div style={{ fontSize: '0.75rem', color: counts.unread > 0 ? '#f43f5e' : 'var(--text-muted)' }}>
+            {counts.unread} unread events
+          </div>
+        </div>
+
+        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid rgba(244, 63, 94, 0.3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.75rem', color: '#fda4af', fontWeight: 600 }}>OVERSPEED VIOLATIONS</span>
+            <AlertTriangle size={18} color="#f43f5e" />
+          </div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#f43f5e', marginTop: '0.25rem' }}>
+            {counts.overspeed}
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Exceeded speed limit</div>
+        </div>
+
+        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.75rem', color: '#fde68a', fontWeight: 600 }}>ROUTE DEVIATIONS</span>
+            <Navigation size={18} color="#f59e0b" />
+          </div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#f59e0b', marginTop: '0.25rem' }}>
+            {counts.deviation}
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Strayed outside tolerance</div>
+        </div>
+
+        <div style={{ background: 'var(--bg-card)', padding: '1rem', borderRadius: 8, border: '1px solid rgba(56, 189, 248, 0.3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.75rem', color: '#bae6fd', fontWeight: 600 }}>OFFLINE TIMEOUTS</span>
+            <WifiOff size={18} color="var(--accent-sky)" />
+          </div>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--accent-sky)', marginTop: '0.25rem' }}>
+            {counts.offline}
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>No GPS for &gt;5 minutes</div>
+        </div>
+      </div>
+
+      {/* Filter Tabs */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          {['All', 'Overspeed', 'Route Deviation', 'Offline / No Tracking'].map(type => (
+            <button
+              key={type}
+              className={`btn btn-sm ${alertTypeFilter === type ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setAlertTypeFilter(type)}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+          <input 
+            type="checkbox"
+            checked={unreadOnly}
+            onChange={(e) => setUnreadOnly(e.target.checked)}
+            style={{ accentColor: 'var(--accent-sky)' }}
+          />
+          <span>Show Unread Only</span>
+        </label>
+      </div>
+
+      {/* Alerts Table */}
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Incident Type</th>
+              <th>Vehicle Information</th>
+              <th>Description / Alert Message</th>
+              <th>Recorded Speed</th>
+              <th>Location Coordinates</th>
+              <th>Timestamp</th>
+              <th style={{ textAlign: 'right' }}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading && alerts.length === 0 ? (
+              <tr>
+                <td colSpan="8" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                  Loading alerts...
+                </td>
+              </tr>
+            ) : alerts.length === 0 ? (
+              <tr>
+                <td colSpan="8" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                  No alerts recorded under selected filters.
+                </td>
+              </tr>
+            ) : (
+              alerts.map(a => {
+                let badgeClass = 'badge-warning';
+                let typeIcon = <AlertTriangle size={13} />;
+                if (a.alert_type === 'Overspeed') {
+                  badgeClass = 'badge-critical';
+                  typeIcon = <AlertTriangle size={13} />;
+                } else if (a.alert_type === 'Offline / No Tracking') {
+                  badgeClass = 'badge-info';
+                  typeIcon = <WifiOff size={13} />;
+                }
+
+                return (
+                  <tr key={a.id} style={{ opacity: a.is_read ? 0.75 : 1 }}>
+                    <td>
+                      {!a.is_read ? (
+                        <span style={{
+                          display: 'inline-block',
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          background: '#f43f5e',
+                          boxShadow: '0 0 8px #f43f5e'
+                        }} title="Unread Alert" />
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Read</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`badge ${badgeClass}`}>
+                        {typeIcon}
+                        <span>{a.alert_type}</span>
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 700, color: '#fff' }}>{a.reg_no || `Vehicle #${a.vehicle_id}`}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                        {a.vehicle_type} &bull; {a.driver_name}
+                      </div>
+                    </td>
+                    <td style={{ maxWidth: 320, color: a.is_read ? 'var(--text-secondary)' : '#fff', fontWeight: a.is_read ? 400 : 500 }}>
+                      {a.message}
+                    </td>
+                    <td style={{ fontWeight: 600 }}>
+                      {a.speed ? `${a.speed.toFixed(1)} km/h` : '0.0 km/h'}
+                    </td>
+                    <td style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+                      {a.latitude ? `${a.latitude.toFixed(4)}, ${a.longitude.toFixed(4)}` : 'N/A'}
+                    </td>
+                    <td style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      {a.created_at}
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        {!a.is_read && (
+                          <button 
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => handleMarkRead(a.id)}
+                            title="Mark as Read"
+                          >
+                            <CheckCircle size={13} />
+                          </button>
+                        )}
+                        <button 
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => onTrackVehicle && onTrackVehicle(a.vehicle_id)}
+                          title="Locate Vehicle on Live Map"
+                        >
+                          <Eye size={13} />
+                        </button>
+                        <button 
+                          className="btn btn-danger btn-sm"
+                          onClick={() => handleDelete(a.id)}
+                          title="Dismiss"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
