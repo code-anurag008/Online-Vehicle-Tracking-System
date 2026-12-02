@@ -91,8 +91,17 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
       const res = await api.getTrackingHistory(selectedVehicleId, startDate, endDate);
       setHistoryData(res);
 
-      if (res.points && res.points.length > 0 && mapInstanceRef.current) {
-        renderHistoricalRoute(res.points);
+      if (mapInstanceRef.current) {
+        if (res.points && res.points.length > 0) {
+          renderHistoricalRoute(res.points);
+        } else {
+          if (polylineLayerRef.current) {
+            polylineLayerRef.current.remove();
+            polylineLayerRef.current = null;
+          }
+          startEndMarkersRef.current.forEach(m => m.remove());
+          startEndMarkersRef.current = [];
+        }
       }
     } catch (err) {
       setError(err.message || 'Failed to fetch tracking history.');
@@ -151,7 +160,11 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
     }
 
     // Fit map bounds to encompass full route
-    map.fitBounds(polylineLayerRef.current.getBounds(), { padding: [50, 50] });
+    if (latLngs.length === 1) {
+      map.setView(latLngs[0], 15);
+    } else {
+      map.fitBounds(polylineLayerRef.current.getBounds(), { padding: [50, 50] });
+    }
   };
 
   return (

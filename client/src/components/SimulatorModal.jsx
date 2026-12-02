@@ -115,7 +115,7 @@ export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSi
             <div>
               <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem' }}>Simulation Engine Status</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                {simRunning ? 'Engine is active & broadcasting real-time coordinates every 3 seconds' : 'Simulation paused'}
+                {simRunning ? 'Engine is active & broadcasting real-time coordinates every 10 seconds' : 'Simulation paused'}
               </div>
             </div>
 

@@ -160,7 +160,7 @@ class GpsSimulator {
   constructor() {
     this.isRunning = true;
     this.intervalId = null;
-    this.intervalMs = 15 * 60 * 1000; // updates every 15 minutes
+    this.intervalMs = 10 * 1000; // updates every 10 seconds
     this.simulatedState = new Map(); // vehicleId -> { stepIndex, direction, speedModifier, deviationOffset }
     this.initSimulatedVehicles();
   }
@@ -187,7 +187,7 @@ class GpsSimulator {
     this.initSimulatedVehicles();
     this.isRunning = true;
     this.intervalId = setInterval(() => this.tick(), this.intervalMs);
-    console.log('GPS Simulator started (Broadcasting every 15 mins)...');
+    console.log('GPS Simulator started (Broadcasting every 10 seconds)...');
   }
 
   stop() {
@@ -214,13 +214,17 @@ class GpsSimulator {
     `).all();
 
     for (const v of vehicles) {
-      const state = this.simulatedState.get(v.id) || {
-        stepIndex: 0,
-        direction: 1,
-        speedModifier: 1.0,
-        deviationOffset: 0,
-        offline: false
-      };
+      let state = this.simulatedState.get(v.id);
+      if (!state) {
+        state = {
+          stepIndex: 0,
+          direction: 1,
+          speedModifier: 1.0,
+          deviationOffset: 0,
+          offline: false
+        };
+        this.simulatedState.set(v.id, state);
+      }
 
       if (state.offline) {
         continue; // Skip transmitting GPS for offline vehicles
@@ -274,10 +278,8 @@ class GpsSimulator {
           lng += 0.0003 * state.direction;
         }
       } else {
-        // Simple circular wander
-        lat += Math.sin(Date.now() / 10000) * 0.0005;
-        lng += Math.cos(Date.now() / 10000) * 0.0005;
-        speed = 35.0 * state.speedModifier;
+        // Vehicle has no assigned route; keep stationary at current coordinates
+        speed = 0;
       }
 
       try {
