@@ -10,7 +10,6 @@ A web app to track vehicles on a map in real time. See where each vehicle is, ho
 - **Vehicle management:** register, edit, delete, search and filter vehicles.
 - **Route management:** create routes with waypoints and a ±200 m tolerance corridor.
 - **Tracking history:** pick a vehicle and dates to see its path, distance, max speed and average speed.
-- **Alerts:** get notified about overspeeding and leaving the route.
 - **Reports:** mileage and usage, alerts and route reports. Print them or export CSV.
 - **User management:** admins can add, edit, disable and delete users.
 - **GPS simulator:** try everything without a real GPS device.
