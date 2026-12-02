@@ -27,17 +27,6 @@ export default function LoginModal({ onLoginSuccess }) {
     }
   };
 
-  const handleQuickFill = (role) => {
-    if (role === 'admin') {
-      setEmail('admin@fleet.com');
-      setPassword('admin123');
-    } else {
-      setEmail('operator@fleet.com');
-      setPassword('user123');
-    }
-    setError(null);
-  };
-
   return (
     <div className="modal-overlay" style={{ background: 'linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)' }}>
       <div className="modal-content" style={{ maxWidth: 460, backgroundColor: '#ffffff', border: '1px solid #cbd5e1', boxShadow: '0 20px 40px rgba(0, 0, 0, 0.08)' }}>
@@ -125,38 +114,6 @@ export default function LoginModal({ onLoginSuccess }) {
               <ArrowRight size={16} />
             </button>
           </form>
-
-          {/* Demo Quick-Fill Credentials */}
-          <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}>
-            <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.65rem', textAlign: 'center', fontWeight: 600 }}>
-              Quick Demo Accounts
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-              <button 
-                type="button" 
-                className="btn btn-secondary btn-sm"
-                onClick={() => handleQuickFill('admin')}
-                style={{ flexDirection: 'column', alignItems: 'flex-start', padding: '0.65rem' }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#c084fc', fontWeight: 700, fontSize: '0.775rem' }}>
-                  <span className="role-tag role-admin">ADMIN</span>
-                </div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>admin@fleet.com</div>
-              </button>
-
-              <button 
-                type="button" 
-                className="btn btn-secondary btn-sm"
-                onClick={() => handleQuickFill('user')}
-                style={{ flexDirection: 'column', alignItems: 'flex-start', padding: '0.65rem' }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--accent-sky)', fontWeight: 700, fontSize: '0.775rem' }}>
-                  <span className="role-tag role-user">OPERATOR</span>
-                </div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>operator@fleet.com</div>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
