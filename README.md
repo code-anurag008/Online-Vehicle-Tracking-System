@@ -1,9 +1,8 @@
-<img width="960" height="476" alt="Screenshot 2026-12-02 131136" src="https://github.com/user-attachments/assets/6fdeafe3-c91f-4dd7-a848-e56a2d8de13a" /><img width="960" height="476" alt="image" src="https://github.com/user-attachments/assets/4cef7182-70ca-4e21-8566-35f37da43923" /># FleetTrack – Online Vehicle Tracking System
-
 A web app to track vehicles on a map in real time. See where each vehicle is, how fast it is going, review its past trips, and get alerts when something goes wrong.
 
 **🌐 Live demo:** https://code-anurag008.github.io/Online-Vehicle-Tracking-System/
 
+<img width="960" height="476" alt="Screenshot 2026-12-02 131136" src="https://github.com/user-attachments/assets/4415ef2e-93d6-4d5f-8276-188ecd37c774" />
 
 ## Features
 
@@ -19,20 +18,19 @@ A web app to track vehicles on a map in real time. See where each vehicle is, ho
 ## Screenshots
 
 **Vehicle management**
+<img width="956" height="474" alt="Screenshot 2026-12-02 131724" src="https://github.com/user-attachments/assets/bffc3989-d065-40dc-812e-21ba57c6ed56" />
 
-![Vehicles](docs/screenshots/vehicles.png)
 
 **Route management**
+<img width="960" height="474" alt="Screenshot 2026-12-02 131733" src="https://github.com/user-attachments/assets/e601b382-c42d-471e-8d69-530dacba9741" />
 
-![Routes](docs/screenshots/routes.png)
 
 **Tracking history**
+<img width="960" height="474" alt="Screenshot 2026-12-02 131747" src="https://github.com/user-attachments/assets/b2cf1e3a-6e35-4ea1-9fc8-ff0184cbec6c" />
 
-![History](docs/screenshots/history.png)
 
 **Reports**
-
-![Reports](docs/screenshots/reports.png)
+<img width="960" height="424" alt="Screenshot 2026-12-02 131801" src="https://github.com/user-attachments/assets/27b6c3d1-a035-4c5d-a093-ecd1244b709e" />
 
 ## Two ways to use it
 
@@ -52,7 +50,6 @@ npm --prefix client install
 npm run build
 npm start
 ```
-
 Open **http://localhost:5000**
 
 ### Demo logins (full version only)
@@ -65,9 +62,6 @@ Open **http://localhost:5000**
 - **Admin:** everything, including vehicles, routes and users.
 - **Operator:** view the map, history, alerts and reports, and use the simulator. Cannot change vehicles, routes or users.
 
-## Deploy online (optional)
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/code-anurag008/Online-Vehicle-Tracking-System)
 
 ## Built with
 
