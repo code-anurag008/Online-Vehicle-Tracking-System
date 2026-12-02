@@ -1,6 +1,6 @@
 // In-browser localStorage backend & 10-second GPS simulator for static GitHub Pages deployment
 
-const STORAGE_KEY = 'ovts_static_db_v1';
+const STORAGE_KEY = 'ovts_static_db_v2';
 
 function getDistanceInMeters(lat1, lon1, lat2, lon2) {
   const R = 6371e3;
@@ -37,7 +37,9 @@ function seedData() {
       destination: 'Techno Main Salt Lake, Kolkata',
       waypoints: [
         { name: 'College More, Sector V', lat: 22.5735, lng: 88.4331 },
+        { name: 'Sector V Ring Rd', lat: 22.5743, lng: 88.4322 },
         { name: 'Wipro More, Sector V', lat: 22.5753, lng: 88.4311 },
+        { name: 'Webel More, Sector V', lat: 22.5755, lng: 88.4292 },
         { name: 'Techno Main Salt Lake', lat: 22.5757, lng: 88.4274 },
       ],
       route_tolerance_meters: 200,
@@ -50,8 +52,10 @@ function seedData() {
       destination: 'City Centre, Salt Lake',
       waypoints: [
         { name: 'Karunamoyee Bus Stand', lat: 22.5838, lng: 88.4193 },
-        { name: 'Central Park Metro', lat: 22.5855, lng: 88.415 },
-        { name: 'City Centre, Salt Lake', lat: 22.5892, lng: 88.409 },
+        { name: 'Salt Lake Main Rd', lat: 22.5846, lng: 88.4171 },
+        { name: 'Central Park Metro', lat: 22.5855, lng: 88.4150 },
+        { name: 'City Centre Approach Rd', lat: 22.5873, lng: 88.4120 },
+        { name: 'City Centre, Salt Lake', lat: 22.5892, lng: 88.4090 },
       ],
       route_tolerance_meters: 200,
     },
@@ -132,8 +136,8 @@ function seedData() {
       driver_phone: '+91 98300 77889',
       status: 'Maintenance',
       speed_threshold: 80,
-      current_latitude: 22.5552,
-      current_longitude: 88.3481,
+      current_latitude: 22.5555,
+      current_longitude: 88.3513,
       current_speed: 0,
       heading: 0,
       last_updated: fmt(now),
@@ -147,7 +151,7 @@ function seedData() {
       status: 'Inactive',
       speed_threshold: 60,
       current_latitude: 22.5819,
-      current_longitude: 88.4649,
+      current_longitude: 88.4655,
       current_speed: 0,
       heading: 0,
       last_updated: fmt(now),
