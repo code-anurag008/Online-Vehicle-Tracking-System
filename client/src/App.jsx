@@ -9,10 +9,12 @@ import AlertsTab from './components/AlertsTab';
 import ReportsTab from './components/ReportsTab';
 import UserManagementTab from './components/UserManagementTab';
 import SimulatorModal from './components/SimulatorModal';
-import api from './services/api';
+import api, { IS_STATIC_MODE } from './services/api';
+
+const STATIC_ADMIN_USER = { id: 1, name: 'System Administrator', email: 'admin@fleet.com', role: 'admin' };
 
 export default function App() {
-  const [user, setUser] = useState(api.getUser());
+  const [user, setUser] = useState(IS_STATIC_MODE ? STATIC_ADMIN_USER : api.getUser());
   const [currentTab, setCurrentTab] = useState('live');
   const [selectedHistoryVehicleId, setSelectedHistoryVehicleId] = useState(null);
   const [showSimulator, setShowSimulator] = useState(false);
@@ -63,6 +65,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    if (IS_STATIC_MODE) return;
     api.clearSession();
     setUser(null);
     setCurrentTab('live');
