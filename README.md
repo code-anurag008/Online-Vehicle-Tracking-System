@@ -1,108 +1,78 @@
-# Online Vehicle Tracking System
+<img width="960" height="476" alt="Screenshot 2026-12-02 131136" src="https://github.com/user-attachments/assets/6fdeafe3-c91f-4dd7-a848-e56a2d8de13a" /><img width="960" height="476" alt="image" src="https://github.com/user-attachments/assets/4cef7182-70ca-4e21-8566-35f37da43923" /># FleetTrack – Online Vehicle Tracking System
 
-A full-stack, enterprise-grade fleet telematics and GPS vehicle tracking web application built to fulfill all functional and non-functional requirements specified in the **Software Requirements Specification (SRS)**, **Software Project Management Plan (SPMP)**, and **System Data Flow Diagrams (DFD Level 0, Level 1, and Level 2 for Process 3.0)**.
+A web app to track vehicles on a map in real time. See where each vehicle is, how fast it is going, review its past trips, and get alerts when something goes wrong.
 
----
+**🌐 Live demo:** https://code-anurag008.github.io/Online-Vehicle-Tracking-System/
 
-## 🛠️ Technology Stack
 
-- **Frontend**: React 19, Vite, Leaflet, OpenStreetMap, Lucide Icons
-- **Backend**: Node.js v24, Express.js 5
-- **Database**: SQLite (`node:sqlite` DatabaseSync)
-- **Security & Auth**: Role-Based Access Control (Admin & Authorised User), JWT (JSON Web Tokens), BCrypt Password Hashing
-- **Mapping & Geolocation**: Leaflet.js with CartoDB Dark Matter & OpenStreetMap tiles, custom vehicle markers with heading arrows, route polyline corridors, and tolerance buffers
-- **GPS Telemetry Simulation**: Built-in background GPS simulator with real-time route pathing, speed calculation, and anomaly injection (overspeed, route deviation, and signal loss)
+## Features
 
----
+- **Live tracking:** vehicles move on a map with their speed and status. Switch between street and satellite view.
+- **Vehicle management:** register, edit, delete, search and filter vehicles.
+- **Route management:** create routes with waypoints and a ±200 m tolerance corridor.
+- **Tracking history:** pick a vehicle and dates to see its path, distance, max speed and average speed.
+- **Alerts:** get notified about overspeeding and leaving the route.
+- **Reports:** mileage and usage, alerts and route reports. Print them or export CSV.
+- **User management:** admins can add, edit, disable and delete users.
+- **GPS simulator:** try everything without a real GPS device.
 
-## 📋 System Architecture & Functional Requirements Coverage
+## Screenshots
 
-| SRS Requirement | DFD Process | Database Store | Implementation Details |
-|---|---|---|---|
-| **User Management (3.2.1)** | DFD 1.0 (User Management) | `D1 User Database` | Admin can Create, Edit, Disable/Enable accounts. Secure JWT authentication, bcrypt passwords, Role-Based Access Control (`admin` / `user`). |
-| **Vehicle Management (3.2.2)** | DFD 2.0 (Vehicle Management) | `D2 Vehicle Database` | Admin CRUD for vehicles (Registration No, Type: Truck/Van/Car/Bus, Driver Name, Phone, Status, Speed Limit). Validation against duplicate registration numbers. |
-| **Live Vehicle Tracking (3.2.3)** | DFD 3.0 (Live Vehicle Tracking), 3.1-3.4 | `D2 Vehicle DB`, `D4 Tracking DB` | Real-time Leaflet map displaying active fleet with custom icons, color-coded status, directional heading, live speed gauge, and automatic polling every 3s. |
-| **Route Management (3.2.4)** | DFD 4.0 (Route Management) | `D3 Route Database` | Define routes with origin, destination, waypoints, vehicle assignment, and route tolerance corridor (in meters). Visualized on map. |
-| **Tracking History (3.2.5)** | DFD 5.0 (Tracking History) | `D4 Tracking Database` | Historical vehicle route playback with animated scrubber (Play/Pause, 1x/2x/5x), distance calculations, max speed, average speed, and waypoint logs. |
-| **Alerts & Notifications (3.2.6)** | DFD 6.0 (Alerts & Notifications) | `Alerts Table` | Automated real-time incident detection: **Overspeeding** (speed > threshold), **Route Deviation** (distance > tolerance corridor), and **GPS Offline** (no update > 5 min). |
-| **Reports (3.2.7)** | DFD 7.0 (Reports) | `D4 Tracking DB`, `Alerts` | Multi-category reports: Vehicle Mileage & Usage Summary, Speed & Incident Violations, and Route Compliance. Export to CSV & Print support. |
-| **Search & Filter Vehicles (3.2.8)** | DFD 8.0 (Search & Filter) | `D2 Vehicle Database` | Search by vehicle registration number or driver name, filter by status (Active, Moving, Stopped, Maintenance, Inactive) and type (Truck, Van, Car, Bus). |
+**Vehicle management**
 
----
+![Vehicles](docs/screenshots/vehicles.png)
 
-## 🚀 Default Credentials
+**Route management**
 
-The system comes pre-seeded with sample users and fleet vehicles:
+![Routes](docs/screenshots/routes.png)
 
-| Role | Email Address | Password | Permissions |
-|---|---|---|---|
-| **System Administrator** | `admin@fleet.com` | `admin123` | Full CRUD across Users, Vehicles, Routes, Alerts, Reports, and Live Tracking |
-| **Authorised User (Operator)** | `operator@fleet.com` | `user123` | Live Fleet Tracking, Vehicle Search & Filter, Tracking History Playback, Alerts Review, and Reports Generation |
+**Tracking history**
 
----
+![History](docs/screenshots/history.png)
 
-## 🏃 Running the Application
+**Reports**
 
-### 1. Start the Combined Server (Backend + Built Frontend)
+![Reports](docs/screenshots/reports.png)
+
+## Two ways to use it
+
+**1. Online demo (GitHub Pages).** Just open the link above. Everything runs in your browser and the data is saved in your browser's local storage. No server or login is needed.
+
+**2. Full version (Node.js + SQLite).** Run it on your own computer with a real backend, a database and a login system.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22.5 or newer.
+
 ```bash
+git clone https://github.com/code-anurag008/Online-Vehicle-Tracking-System.git
+cd Online-Vehicle-Tracking-System
+npm install
+npm --prefix client install
+npm run build
 npm start
 ```
-The server will start on **`http://localhost:5000`** and serve both the REST API and the built React frontend application.
 
-### 2. Development Mode
-To run backend and Vite frontend separately with hot reloading:
-```bash
-# Terminal 1: Backend Server
-npm run server
+Open **http://localhost:5000**
 
-# Terminal 2: Vite React Frontend
-npm run client
-```
+### Demo logins (full version only)
 
----
+- Admin: `admin@fleet.com` / `admin123`
+- Operator: `operator@fleet.com` / `user123`
 
-## 📡 REST API Reference
+### Who can do what
 
-### Authentication
-- `POST /api/auth/login` - Authenticate and receive JWT token
-- `GET /api/auth/me` - Get current authenticated user profile
+- **Admin:** everything, including vehicles, routes and users.
+- **Operator:** view the map, history, alerts and reports, and use the simulator. Cannot change vehicles, routes or users.
 
-### User Management (Admin Only - DFD 1.0)
-- `GET /api/users` - List all system users
-- `POST /api/users` - Create a new user account
-- `PUT /api/users/:id` - Edit user details, role, or toggle active status
-- `DELETE /api/users/:id` - Delete user account
+## Deploy online (optional)
 
-### Vehicle Management & Search (DFD 2.0 & 8.0)
-- `GET /api/vehicles?search=&status=&type=` - List, search, and filter vehicles
-- `GET /api/vehicles/:id` - Retrieve vehicle details with assigned route
-- `POST /api/vehicles` - Register a new vehicle (Admin only)
-- `PUT /api/vehicles/:id` - Edit vehicle details (Admin only)
-- `DELETE /api/vehicles/:id` - Delete vehicle (Admin only)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/code-anurag008/Online-Vehicle-Tracking-System)
 
-### Live Tracking & GPS Telemetry (DFD 3.0, 3.1-3.4, 5.0)
-- `GET /api/tracking/live` - Current coordinates, speed, heading, and status of fleet
-- `POST /api/tracking/gps` - Direct GPS hardware ingestion endpoint (Validates latitude, longitude, speed, vehicle ID, updates vehicle status, records history point, evaluates alerts)
-- `GET /api/tracking/history?vehicleId=&startDate=&endDate=` - Past route positions, total distance (km), max/average speed, and timeline
+## Built with
 
-### Route Corridor Management (DFD 4.0)
-- `GET /api/routes` - View all defined routes
-- `POST /api/routes` - Create route with waypoints and tolerance corridor (Admin only)
-- `PUT /api/routes/:id` - Update route (Admin only)
-- `DELETE /api/routes/:id` - Delete route (Admin only)
-
-### Alerts & Notifications (DFD 6.0)
-- `GET /api/alerts?vehicleId=&alertType=&unreadOnly=` - List fleet alerts and statistics
-- `PUT /api/alerts/:id/read` - Mark alert as read
-- `POST /api/alerts/mark-all-read` - Mark all alerts as read
-- `DELETE /api/alerts/:id` - Delete alert
-
-### Reports & Export (DFD 7.0)
-- `GET /api/reports/summary` - Fleet overview statistics
-- `GET /api/reports/generate?reportType=&vehicleId=&startDate=&endDate=` - Generate reports (usage, alerts, routes)
-- `GET /api/reports/export-csv?reportType=&vehicleId=&startDate=&endDate=` - Download real CSV file report
-
-### GPS Telemetry Simulator
-- `GET /api/simulator/status` - Check simulation status
-- `POST /api/simulator/toggle` - Start or pause simulation
-- `POST /api/simulator/trigger` - Inject anomalies (`overspeed`, `deviation`, `offline`, `reset`)
+- **Frontend:** React, Vite, Leaflet
+- **Backend:** Node.js, Express
+- **Database:** SQLite
+- **Login:** JWT and bcrypt
+- **Maps:** Google Maps street tiles and Esri satellite tiles
