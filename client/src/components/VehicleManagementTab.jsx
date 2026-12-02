@@ -155,9 +155,6 @@ export default function VehicleManagementTab({ user, onTrackVehicle }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Vehicle Fleet Management</h1>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Manage fleet vehicles, monitor registration, assign drivers, and configure speed thresholds (DFD 2.0 & 8.0)
-          </p>
         </div>
 
         {isAdmin && (

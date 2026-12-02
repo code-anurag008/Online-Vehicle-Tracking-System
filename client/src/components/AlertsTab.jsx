@@ -84,9 +84,6 @@ export default function AlertsTab({ onTrackVehicle, onAlertsUpdated, refreshKey 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Alerts & Event Notifications</h1>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Real-time automated incident detection: Overspeeding, Route Deviation, and GPS Telemetry Timeout (&gt;5m) (DFD 6.0)
-          </p>
         </div>
 
         <div style={{ display: 'flex', gap: '0.5rem' }}>

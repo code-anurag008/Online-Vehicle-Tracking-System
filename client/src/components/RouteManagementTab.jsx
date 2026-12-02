@@ -190,10 +190,7 @@ export default function RouteManagementTab({ user }) {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Route Corridor Management</h1>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Configure predefined routes, route waypoints, assigned vehicles, and deviation tolerance corridors (DFD 4.0)
-          </p>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Route Management</h1>
         </div>
 
         {isAdmin && (

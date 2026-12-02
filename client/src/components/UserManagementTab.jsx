@@ -156,9 +156,6 @@ export default function UserManagementTab({ currentUser }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>User & Access Management</h1>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Manage authorized users, assign system roles (Administrator / User), and configure account access (DFD 1.0)
-          </p>
         </div>
 
         <button className="btn btn-primary" onClick={handleOpenAdd}>
