@@ -12,6 +12,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import api from '../services/api';
+import { Banner, ConfirmModal } from './FeedbackUI';
 
 export default function RouteManagementTab({ user }) {
   const [routes, setRoutes] = useState([]);
@@ -21,6 +22,9 @@ export default function RouteManagementTab({ user }) {
   const [isEditing, setIsEditing] = useState(false);
   const [modalError, setModalError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [confirmTarget, setConfirmTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [formData, setFormData] = useState({
     id: null,
@@ -145,8 +149,10 @@ export default function RouteManagementTab({ user }) {
 
       if (isEditing) {
         await api.updateRoute(formData.id, payload);
+        setFeedback({ type: 'success', message: `Route "${formData.name.trim()}" updated successfully.` });
       } else {
         await api.createRoute(payload);
+        setFeedback({ type: 'success', message: `Route "${formData.name.trim()}" created successfully.` });
       }
 
       setShowModal(false);
@@ -158,21 +164,29 @@ export default function RouteManagementTab({ user }) {
     }
   };
 
-  const handleDelete = async (id, name) => {
-    if (!window.confirm(`Are you sure you want to delete route "${name}"?`)) {
-      return;
-    }
+  const handleDelete = (id, name) => {
+    setConfirmTarget({ id, name });
+  };
 
+  const confirmDeleteRoute = async () => {
+    if (!confirmTarget) return;
     try {
-      await api.deleteRoute(id);
+      setDeleting(true);
+      await api.deleteRoute(confirmTarget.id);
+      setFeedback({ type: 'success', message: `Route "${confirmTarget.name}" deleted.` });
+      setConfirmTarget(null);
       fetchData();
     } catch (err) {
-      alert(err.message || 'Failed to delete route.');
+      setFeedback({ type: 'error', message: err.message || 'Failed to delete route.' });
+      setConfirmTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
     <div style={{ padding: '1.5rem', height: '100%', overflowY: 'auto' }}>
+      <Banner feedback={feedback} onClose={() => setFeedback(null)} />
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
@@ -463,6 +477,15 @@ export default function RouteManagementTab({ user }) {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!confirmTarget}
+        title="Delete Route"
+        message={confirmTarget ? `Are you sure you want to delete route "${confirmTarget.name}"?` : ''}
+        onConfirm={confirmDeleteRoute}
+        onCancel={() => setConfirmTarget(null)}
+        loading={deleting}
+      />
     </div>
   );
 }

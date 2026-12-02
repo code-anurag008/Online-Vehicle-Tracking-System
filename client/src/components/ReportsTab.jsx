@@ -12,6 +12,7 @@ import {
   Filter
 } from 'lucide-react';
 import api from '../services/api';
+import { Banner } from './FeedbackUI';
 
 export default function ReportsTab() {
   const [reportType, setReportType] = useState('usage'); // 'usage' | 'alerts' | 'routes'
@@ -22,19 +23,30 @@ export default function ReportsTab() {
   const [reportData, setReportData] = useState(null);
   const [summaryStats, setSummaryStats] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
-    api.getVehicles().then(setVehicles);
-    api.getReportSummary().then(setSummaryStats);
+    api.getVehicles().then(setVehicles).catch(() => setFeedback({ type: 'error', message: 'Failed to load vehicles list.' }));
+    api.getReportSummary().then(setSummaryStats).catch(() => setFeedback({ type: 'error', message: 'Failed to load fleet summary.' }));
   }, []);
 
+  const validateDates = () => {
+    if (startDate && endDate && startDate > endDate) {
+      setFeedback({ type: 'error', message: 'Start Date cannot be after End Date.' });
+      return false;
+    }
+    return true;
+  };
+
   const handleGenerateReport = async () => {
+    if (!validateDates()) return;
     try {
       setLoading(true);
+      setFeedback(null);
       const res = await api.generateReport(reportType, selectedVehicleId, startDate, endDate);
       setReportData(res);
     } catch (err) {
-      console.error('Failed to generate report:', err);
+      setFeedback({ type: 'error', message: err.message || 'Failed to generate report.' });
     } finally {
       setLoading(false);
     }
@@ -45,8 +57,10 @@ export default function ReportsTab() {
   }, [reportType, selectedVehicleId]);
 
   const handleExportCsv = () => {
+    if (!validateDates()) return;
     const url = api.getExportCsvUrl(reportType, selectedVehicleId, startDate, endDate);
     window.open(url, '_blank');
+    setFeedback({ type: 'success', message: 'CSV report download started.' });
   };
 
   const handlePrint = () => {
@@ -55,6 +69,7 @@ export default function ReportsTab() {
 
   return (
     <div style={{ padding: '1.5rem', height: '100%', overflowY: 'auto' }}>
+      <Banner feedback={feedback} onClose={() => setFeedback(null)} />
       {/* Header & Export Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>

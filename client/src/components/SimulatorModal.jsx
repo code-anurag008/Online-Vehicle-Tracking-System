@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 
-export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSim }) {
+export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSim, onAlertsChanged }) {
   const [vehicles, setVehicles] = useState([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState('');
   const [actionMessage, setActionMessage] = useState(null);
@@ -46,6 +46,7 @@ export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSi
       setActionMessage({ type: 'info', text: 'Sending simulation trigger to vehicle...' });
       const res = await api.triggerAnomaly(type, selectedVehicleId);
       setActionMessage({ type: 'success', text: res.message || 'Trigger applied!' });
+      if (onAlertsChanged) onAlertsChanged();
       setTimeout(() => setActionMessage(null), 4000);
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message || 'Failed to trigger anomaly' });
@@ -58,6 +59,7 @@ export default function SimulatorModal({ isOpen, onClose, simRunning, onToggleSi
       setManualSuccess(null);
       const res = await api.ingestGps(manualGps);
       setManualSuccess(`GPS data accepted: ${res.reg_no} at ${res.latitude}, ${res.longitude} (${res.speed} km/h)`);
+      if (onAlertsChanged) onAlertsChanged();
       setTimeout(() => setManualSuccess(null), 4000);
     } catch (err) {
       setActionMessage({ type: 'error', text: err.message || 'GPS ingestion failed' });

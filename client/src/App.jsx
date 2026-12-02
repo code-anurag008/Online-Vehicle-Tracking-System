@@ -18,6 +18,7 @@ export default function App() {
   const [showSimulator, setShowSimulator] = useState(false);
   const [simRunning, setSimRunning] = useState(true);
   const [unreadAlertCount, setUnreadAlertCount] = useState(0);
+  const [alertRefreshKey, setAlertRefreshKey] = useState(0);
 
   // Check auth session
   useEffect(() => {
@@ -52,9 +53,14 @@ export default function App() {
 
   useEffect(() => {
     updateAlertCount();
-    const interval = setInterval(updateAlertCount, 5000);
+    const interval = setInterval(updateAlertCount, 3000);
     return () => clearInterval(interval);
   }, [user]);
+
+  const handleAlertsChanged = () => {
+    updateAlertCount();
+    setAlertRefreshKey(k => k + 1);
+  };
 
   const handleLogout = () => {
     api.clearSession();
@@ -115,7 +121,11 @@ export default function App() {
         )}
 
         {currentTab === 'alerts' && (
-          <AlertsTab onTrackVehicle={handleJumpToTrack} onAlertsUpdated={(cnt) => setUnreadAlertCount(cnt)} />
+          <AlertsTab
+            onTrackVehicle={handleJumpToTrack}
+            onAlertsUpdated={(cnt) => setUnreadAlertCount(cnt)}
+            refreshKey={alertRefreshKey}
+          />
         )}
 
         {currentTab === 'reports' && (
@@ -133,6 +143,7 @@ export default function App() {
         onClose={() => setShowSimulator(false)}
         simRunning={simRunning}
         onToggleSim={handleToggleSim}
+        onAlertsChanged={handleAlertsChanged}
       />
     </div>
   );

@@ -81,6 +81,11 @@ router.post('/', authenticateToken, requireAdmin, (req, res) => {
     return res.status(400).json({ error: `Type must be one of: ${validTypes.join(', ')}` });
   }
 
+  const parsedLimit = speed_threshold !== undefined && speed_threshold !== '' ? Number(speed_threshold) : 70.0;
+  if (!Number.isFinite(parsedLimit) || parsedLimit <= 0 || parsedLimit > 300) {
+    return res.status(400).json({ error: 'Speed threshold must be between 1 and 300 km/h.' });
+  }
+
   try {
     // Check duplicate registration number
     const existing = db.prepare('SELECT id FROM vehicles WHERE reg_no = ?').get(cleanRegNo);
@@ -90,7 +95,7 @@ router.post('/', authenticateToken, requireAdmin, (req, res) => {
 
     const defaultLat = current_latitude ? parseFloat(current_latitude) : 22.5760;
     const defaultLng = current_longitude ? parseFloat(current_longitude) : 88.4320;
-    const limit = speed_threshold ? parseFloat(speed_threshold) : 70.0;
+    const limit = parsedLimit;
     const initStatus = status || 'Active';
 
     const result = db.prepare(`
@@ -128,12 +133,19 @@ router.put('/:id', authenticateToken, requireAdmin, (req, res) => {
       }
     }
 
+    if (speed_threshold !== undefined && speed_threshold !== '') {
+      const parsedLimit = Number(speed_threshold);
+      if (!Number.isFinite(parsedLimit) || parsedLimit <= 0 || parsedLimit > 300) {
+        return res.status(400).json({ error: 'Speed threshold must be between 1 and 300 km/h.' });
+      }
+    }
+
     const updatedRegNo = reg_no ? reg_no.trim().toUpperCase() : vehicle.reg_no;
     const updatedType = type || vehicle.type;
     const updatedDriver = driver_name ? driver_name.trim() : vehicle.driver_name;
     const updatedPhone = driver_phone !== undefined ? driver_phone.trim() : vehicle.driver_phone;
     const updatedStatus = status || vehicle.status;
-    const updatedLimit = speed_threshold !== undefined ? parseFloat(speed_threshold) : vehicle.speed_threshold;
+    const updatedLimit = speed_threshold !== undefined && speed_threshold !== '' ? Number(speed_threshold) : vehicle.speed_threshold;
 
     db.prepare(`
       UPDATE vehicles

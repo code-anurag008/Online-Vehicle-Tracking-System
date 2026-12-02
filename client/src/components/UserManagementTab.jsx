@@ -13,6 +13,9 @@ import {
   Mail
 } from 'lucide-react';
 import api from '../services/api';
+import { Banner, ConfirmModal } from './FeedbackUI';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function UserManagementTab({ currentUser }) {
   const [users, setUsers] = useState([]);
@@ -21,6 +24,9 @@ export default function UserManagementTab({ currentUser }) {
   const [isEditing, setIsEditing] = useState(false);
   const [modalError, setModalError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [confirmTarget, setConfirmTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [formData, setFormData] = useState({
     id: null,
@@ -82,8 +88,19 @@ export default function UserManagementTab({ currentUser }) {
       return;
     }
 
-    if (!isEditing && !formData.password.trim()) {
+    if (!EMAIL_REGEX.test(formData.email.trim())) {
+      setModalError('Please enter a valid email address (e.g. user@fleet.com).');
+      return;
+    }
+
+    const trimmedPassword = formData.password.trim();
+    if (!isEditing && !trimmedPassword) {
       setModalError('Password is required for new accounts.');
+      return;
+    }
+
+    if (trimmedPassword && trimmedPassword.length < 6) {
+      setModalError('Password must be at least 6 characters long.');
       return;
     }
 
@@ -93,8 +110,10 @@ export default function UserManagementTab({ currentUser }) {
 
       if (isEditing) {
         await api.updateUser(formData.id, formData);
+        setFeedback({ type: 'success', message: `User account "${formData.name.trim()}" updated successfully.` });
       } else {
         await api.createUser(formData);
+        setFeedback({ type: 'success', message: `User account "${formData.name.trim()}" created successfully.` });
       }
 
       setShowModal(false);
@@ -106,26 +125,33 @@ export default function UserManagementTab({ currentUser }) {
     }
   };
 
-  const handleDelete = async (id, name) => {
+  const handleDelete = (id, name) => {
     if (currentUser?.id === id) {
-      alert('You cannot delete your own logged-in administrator account.');
+      setFeedback({ type: 'error', message: 'You cannot delete your own logged-in administrator account.' });
       return;
     }
+    setConfirmTarget({ id, name });
+  };
 
-    if (!window.confirm(`Are you sure you want to delete user account "${name}"?`)) {
-      return;
-    }
-
+  const confirmDeleteUser = async () => {
+    if (!confirmTarget) return;
     try {
-      await api.deleteUser(id);
+      setDeleting(true);
+      await api.deleteUser(confirmTarget.id);
+      setFeedback({ type: 'success', message: `User account "${confirmTarget.name}" deleted.` });
+      setConfirmTarget(null);
       fetchUsers();
     } catch (err) {
-      alert(err.message || 'Failed to delete user.');
+      setFeedback({ type: 'error', message: err.message || 'Failed to delete user.' });
+      setConfirmTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
     <div style={{ padding: '1.5rem', height: '100%', overflowY: 'auto' }}>
+      <Banner feedback={feedback} onClose={() => setFeedback(null)} />
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
@@ -348,6 +374,15 @@ export default function UserManagementTab({ currentUser }) {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!confirmTarget}
+        title="Delete User Account"
+        message={confirmTarget ? `Are you sure you want to delete user account "${confirmTarget.name}"?` : ''}
+        onConfirm={confirmDeleteUser}
+        onCancel={() => setConfirmTarget(null)}
+        loading={deleting}
+      />
     </div>
   );
 }

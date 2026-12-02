@@ -15,6 +15,7 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import api from '../services/api';
+import { Banner, ConfirmModal } from './FeedbackUI';
 
 export default function VehicleManagementTab({ user, onTrackVehicle }) {
   const [vehicles, setVehicles] = useState([]);
@@ -37,6 +38,9 @@ export default function VehicleManagementTab({ user, onTrackVehicle }) {
   });
   const [modalError, setModalError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [confirmTarget, setConfirmTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const isAdmin = user?.role === 'admin';
 
@@ -97,14 +101,22 @@ export default function VehicleManagementTab({ user, onTrackVehicle }) {
       return;
     }
 
+    const speedLimit = Number(formData.speed_threshold);
+    if (!Number.isFinite(speedLimit) || speedLimit <= 0 || speedLimit > 300) {
+      setModalError('Speed threshold must be between 1 and 300 km/h.');
+      return;
+    }
+
     try {
       setSubmitting(true);
       setModalError(null);
 
       if (isEditing) {
         await api.updateVehicle(formData.id, formData);
+        setFeedback({ type: 'success', message: `Vehicle ${formData.reg_no.trim().toUpperCase()} updated successfully.` });
       } else {
         await api.createVehicle(formData);
+        setFeedback({ type: 'success', message: `Vehicle ${formData.reg_no.trim().toUpperCase()} registered successfully.` });
       }
 
       setShowModal(false);
@@ -116,21 +128,29 @@ export default function VehicleManagementTab({ user, onTrackVehicle }) {
     }
   };
 
-  const handleDelete = async (id, regNo) => {
-    if (!window.confirm(`Are you sure you want to permanently delete vehicle ${regNo}?`)) {
-      return;
-    }
+  const handleDelete = (id, regNo) => {
+    setConfirmTarget({ id, regNo });
+  };
 
+  const confirmDeleteVehicle = async () => {
+    if (!confirmTarget) return;
     try {
-      await api.deleteVehicle(id);
+      setDeleting(true);
+      await api.deleteVehicle(confirmTarget.id);
+      setFeedback({ type: 'success', message: `Vehicle ${confirmTarget.regNo} deleted.` });
+      setConfirmTarget(null);
       fetchVehicles();
     } catch (err) {
-      alert(err.message || 'Failed to delete vehicle.');
+      setFeedback({ type: 'error', message: err.message || 'Failed to delete vehicle.' });
+      setConfirmTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
     <div style={{ padding: '1.5rem', height: '100%', overflowY: 'auto' }}>
+      <Banner feedback={feedback} onClose={() => setFeedback(null)} />
       {/* Header & Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>
@@ -439,6 +459,15 @@ export default function VehicleManagementTab({ user, onTrackVehicle }) {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!confirmTarget}
+        title="Delete Vehicle"
+        message={confirmTarget ? `Are you sure you want to permanently delete vehicle ${confirmTarget.regNo}?` : ''}
+        onConfirm={confirmDeleteVehicle}
+        onCancel={() => setConfirmTarget(null)}
+        loading={deleting}
+      />
     </div>
   );
 }

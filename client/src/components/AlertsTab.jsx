@@ -13,17 +13,19 @@ import {
   Clock
 } from 'lucide-react';
 import api from '../services/api';
+import { Banner } from './FeedbackUI';
 
-export default function AlertsTab({ onTrackVehicle, onAlertsUpdated }) {
+export default function AlertsTab({ onTrackVehicle, onAlertsUpdated, refreshKey = 0 }) {
   const [alerts, setAlerts] = useState([]);
   const [counts, setCounts] = useState({ total: 0, unread: 0, overspeed: 0, deviation: 0, offline: 0 });
   const [loading, setLoading] = useState(true);
   const [alertTypeFilter, setAlertTypeFilter] = useState('All');
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
-  const fetchAlerts = async () => {
+  const fetchAlerts = async (showSpinner = false) => {
     try {
-      setLoading(true);
+      if (showSpinner) setLoading(true);
       const data = await api.getAlerts({
         alertType: alertTypeFilter,
         unreadOnly: unreadOnly
@@ -34,47 +36,50 @@ export default function AlertsTab({ onTrackVehicle, onAlertsUpdated }) {
         onAlertsUpdated(data.counts.unread);
       }
     } catch (err) {
-      console.error('Failed to fetch alerts:', err);
+      setFeedback({ type: 'error', message: err.message || 'Failed to fetch alerts.' });
     } finally {
-      setLoading(false);
+      if (showSpinner) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchAlerts();
-    const interval = setInterval(fetchAlerts, 4000);
+    fetchAlerts(true);
+    const interval = setInterval(() => fetchAlerts(false), 3000);
     return () => clearInterval(interval);
-  }, [alertTypeFilter, unreadOnly]);
+  }, [alertTypeFilter, unreadOnly, refreshKey]);
 
   const handleMarkRead = async (id) => {
     try {
       await api.markAlertRead(id);
-      fetchAlerts();
+      fetchAlerts(false);
     } catch (err) {
-      console.error(err);
+      setFeedback({ type: 'error', message: err.message || 'Failed to mark alert as read.' });
     }
   };
 
   const handleMarkAllRead = async () => {
     try {
       await api.markAllAlertsRead();
-      fetchAlerts();
+      setFeedback({ type: 'success', message: 'All alerts marked as read.' });
+      fetchAlerts(false);
     } catch (err) {
-      console.error(err);
+      setFeedback({ type: 'error', message: err.message || 'Failed to mark all alerts as read.' });
     }
   };
 
   const handleDelete = async (id) => {
     try {
       await api.deleteAlert(id);
-      fetchAlerts();
+      setFeedback({ type: 'success', message: 'Alert deleted.' });
+      fetchAlerts(false);
     } catch (err) {
-      console.error(err);
+      setFeedback({ type: 'error', message: err.message || 'Failed to delete alert.' });
     }
   };
 
   return (
     <div style={{ padding: '1.5rem', height: '100%', overflowY: 'auto' }}>
+      <Banner feedback={feedback} onClose={() => setFeedback(null)} />
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div>

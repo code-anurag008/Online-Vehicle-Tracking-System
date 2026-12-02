@@ -93,13 +93,14 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
     // Add Zoom Control at bottom right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // 100% Free Tile Layers (NO API key required)
-    const streetTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    // 100% Free Tile Layers with crisp English labels (NO API key required)
+    const streetTileUrl = 'https://{s}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}';
     const satelliteTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
     const tiles = L.tileLayer(streetTileUrl, {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: '&copy; Google Maps'
     }).addTo(map);
 
     tileLayerRef.current = tiles;
@@ -120,11 +121,11 @@ export default function LiveTrackingTab({ onSelectHistoryVehicle }) {
     };
   }, []);
 
-  // Toggle map tiles (Standard OpenStreetMap vs Satellite View - NO API KEY REQUIRED)
+  // Toggle map tiles (English Street Map vs Satellite View - NO API KEY REQUIRED)
   useEffect(() => {
     if (!tileLayerRef.current) return;
     const url = mapStyle === 'streets' 
-      ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+      ? 'https://{s}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}'
       : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
     tileLayerRef.current.setUrl(url);
   }, [mapStyle]);

@@ -21,6 +21,9 @@ router.get('/', (req, res) => {
   }
 });
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD_LENGTH = 6;
+
 // POST /api/users - Create new user account
 router.post('/', (req, res) => {
   const { name, email, password, role } = req.body;
@@ -30,6 +33,14 @@ router.post('/', (req, res) => {
   }
 
   const cleanEmail = email.trim().toLowerCase();
+  if (!EMAIL_REGEX.test(cleanEmail)) {
+    return res.status(400).json({ error: 'Please provide a valid email address.' });
+  }
+
+  if (String(password).trim().length < MIN_PASSWORD_LENGTH) {
+    return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.` });
+  }
+
   if (!['admin', 'user'].includes(role)) {
     return res.status(400).json({ error: 'Role must be either "admin" or "user".' });
   }
@@ -75,12 +86,22 @@ router.put('/:id', (req, res) => {
       return res.status(404).json({ error: 'User not found.' });
     }
 
-    // Check email uniqueness if changed
-    if (email && email.trim().toLowerCase() !== user.email) {
-      const existing = db.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(email.trim().toLowerCase(), userId);
-      if (existing) {
-        return res.status(409).json({ error: 'Email address already in use by another user.' });
+    // Validate email format if provided
+    if (email !== undefined) {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!EMAIL_REGEX.test(cleanEmail)) {
+        return res.status(400).json({ error: 'Please provide a valid email address.' });
       }
+      if (cleanEmail !== user.email) {
+        const existing = db.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(cleanEmail, userId);
+        if (existing) {
+          return res.status(409).json({ error: 'Email address already in use by another user.' });
+        }
+      }
+    }
+
+    if (password && password.trim().length > 0 && password.trim().length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.` });
     }
 
     const updatedName = name ? name.trim() : user.name;

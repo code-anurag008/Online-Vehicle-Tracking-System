@@ -160,7 +160,7 @@ class GpsSimulator {
   constructor() {
     this.isRunning = true;
     this.intervalId = null;
-    this.intervalMs = 3000; // updates every 3 seconds
+    this.intervalMs = 15 * 60 * 1000; // updates every 15 minutes
     this.simulatedState = new Map(); // vehicleId -> { stepIndex, direction, speedModifier, deviationOffset }
     this.initSimulatedVehicles();
   }
@@ -187,7 +187,7 @@ class GpsSimulator {
     this.initSimulatedVehicles();
     this.isRunning = true;
     this.intervalId = setInterval(() => this.tick(), this.intervalMs);
-    console.log('GPS Simulator started (Broadcasting every 3s)...');
+    console.log('GPS Simulator started (Broadcasting every 15 mins)...');
   }
 
   stop() {

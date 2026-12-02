@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { 
-  Play, 
-  Pause, 
-  RotateCcw, 
   Calendar, 
   Clock, 
   Gauge, 
@@ -11,10 +8,10 @@ import {
   MapPin, 
   Truck, 
   ChevronRight,
-  TrendingUp,
-  FastForward
+  TrendingUp
 } from 'lucide-react';
 import api from '../services/api';
+import { Banner } from './FeedbackUI';
 
 export default function TrackingHistoryTab({ initialVehicleId }) {
   const [vehicles, setVehicles] = useState([]);
@@ -25,17 +22,10 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Playback state
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [playbackIndex, setPlaybackIndex] = useState(0);
-  const [playbackSpeed, setPlaybackSpeed] = useState(1); // 1x, 2x, 5x
-
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const polylineLayerRef = useRef(null);
-  const playbackMarkerRef = useRef(null);
   const startEndMarkersRef = useRef([]);
-  const animationTimerRef = useRef(null);
 
   // Initialize Map
   useEffect(() => {
@@ -53,9 +43,10 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}', {
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: '&copy; Google Maps'
     }).addTo(map);
 
     mapInstanceRef.current = map;
@@ -88,11 +79,14 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
   const fetchHistory = async () => {
     if (!selectedVehicleId) return;
 
+    if (startDate && endDate && startDate > endDate) {
+      setError('Start Date cannot be after End Date.');
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
-      setIsPlaying(false);
-      setPlaybackIndex(0);
 
       const res = await api.getTrackingHistory(selectedVehicleId, startDate, endDate);
       setHistoryData(res);
@@ -124,10 +118,6 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
     }
     startEndMarkersRef.current.forEach(m => m.remove());
     startEndMarkersRef.current = [];
-    if (playbackMarkerRef.current) {
-      playbackMarkerRef.current.remove();
-      playbackMarkerRef.current = null;
-    }
 
     const latLngs = points.map(p => [p.latitude, p.longitude]);
 
@@ -160,54 +150,9 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
       startEndMarkersRef.current.push(endMarker);
     }
 
-    // Playback active moving marker
-    const playbackIcon = L.divIcon({
-      html: `<div style="background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 0 15px #38bdf8;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg></div>`,
-      className: '',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
-    });
-    playbackMarkerRef.current = L.marker(latLngs[0], { icon: playbackIcon, zIndexOffset: 1000 }).addTo(map);
-
     // Fit map bounds to encompass full route
     map.fitBounds(polylineLayerRef.current.getBounds(), { padding: [50, 50] });
   };
-
-  // Handle Playback Loop
-  useEffect(() => {
-    if (!isPlaying || !historyData?.points || historyData.points.length === 0) {
-      if (animationTimerRef.current) clearInterval(animationTimerRef.current);
-      return;
-    }
-
-    const intervalMs = Math.max(100, 600 / playbackSpeed);
-
-    animationTimerRef.current = setInterval(() => {
-      setPlaybackIndex(prev => {
-        const next = prev + 1;
-        if (next >= historyData.points.length) {
-          setIsPlaying(false);
-          return 0;
-        }
-        return next;
-      });
-    }, intervalMs);
-
-    return () => {
-      if (animationTimerRef.current) clearInterval(animationTimerRef.current);
-    };
-  }, [isPlaying, playbackSpeed, historyData]);
-
-  // Update playback marker position as index advances
-  useEffect(() => {
-    if (!historyData?.points || historyData.points.length === 0) return;
-    const pt = historyData.points[playbackIndex];
-    if (!pt || !playbackMarkerRef.current) return;
-
-    playbackMarkerRef.current.setLatLng([pt.latitude, pt.longitude]);
-  }, [playbackIndex, historyData]);
-
-  const currentPoint = historyData?.points?.[playbackIndex];
 
   return (
     <div style={{ display: 'flex', height: 'calc(100vh - 70px)', width: '100%', overflow: 'hidden', background: '#f8fafc' }}>
@@ -227,10 +172,10 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
         {/* Header */}
         <div style={{ padding: '1.25rem 1rem 1rem', borderBottom: '1px solid var(--border-color)' }}>
           <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-            Tracking History & Playback
+            Tracking History
           </h2>
           <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            Review past vehicle positions, route playback, and historical travel speeds (DFD 5.0)
+            Review past vehicle positions and historical travel speeds (DFD 5.0)
           </p>
 
           {/* Vehicle Selector */}
@@ -276,6 +221,12 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
           <button className="btn btn-primary btn-sm" style={{ width: '100%' }} onClick={fetchHistory}>
             Query History Records
           </button>
+
+          {error && (
+            <div style={{ marginTop: '0.75rem' }}>
+              <Banner feedback={{ type: 'error', message: error }} onClose={() => setError(null)} />
+            </div>
+          )}
         </div>
 
         {/* Metrics Summary Strip */}
@@ -306,97 +257,6 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
           </div>
         )}
 
-        {/* Interactive Playback Scrubber Control */}
-        {historyData?.points && historyData.points.length > 0 && (
-          <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', background: '#f8fafc' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)' }}>Route Playback Scrubber</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Point {playbackIndex + 1} / {historyData.points.length}
-              </div>
-            </div>
-
-            {/* Slider */}
-            <input 
-              type="range"
-              min="0"
-              max={historyData.points.length - 1}
-              value={playbackIndex}
-              onChange={(e) => {
-                setPlaybackIndex(parseInt(e.target.value, 10));
-              }}
-              style={{ width: '100%', accentColor: '#2563eb', cursor: 'pointer', marginBottom: '0.75rem' }}
-            />
-
-            {/* Scrubber Buttons */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <button 
-                  className="btn btn-primary btn-sm"
-                  onClick={() => setIsPlaying(!isPlaying)}
-                  style={{ width: 36, height: 36, borderRadius: '50%', padding: 0 }}
-                >
-                  {isPlaying ? <Pause size={16} /> : <Play size={16} style={{ marginLeft: 2 }} />}
-                </button>
-
-                <button 
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    setIsPlaying(false);
-                    setPlaybackIndex(0);
-                  }}
-                  title="Reset to Start"
-                >
-                  <RotateCcw size={14} />
-                </button>
-              </div>
-
-              {/* Speed Multipliers */}
-              <div style={{ display: 'flex', gap: '0.25rem' }}>
-                {[1, 2, 5].map(speed => (
-                  <button 
-                    key={speed}
-                    className={`btn btn-secondary btn-sm ${playbackSpeed === speed ? 'btn-primary' : ''}`}
-                    style={{ fontSize: '0.7rem', padding: '0.25rem 0.5rem' }}
-                    onClick={() => setPlaybackSpeed(speed)}
-                  >
-                    {speed}x
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Active Telemetry Point Readout */}
-            {currentPoint && (
-              <div style={{
-                marginTop: '0.75rem',
-                padding: '0.5rem',
-                background: '#ffffff',
-                border: '1px solid var(--border-color)',
-                borderRadius: 6,
-                fontSize: '0.75rem',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '0.35rem'
-              }}>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Speed: </span>
-                  <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{currentPoint.speed?.toFixed(1)} km/h</span>
-                </div>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Status: </span>
-                  <span style={{ fontWeight: 600, color: currentPoint.status === 'Moving' ? '#059669' : '#b45309' }}>
-                    {currentPoint.status}
-                  </span>
-                </div>
-                <div style={{ gridColumn: 'span 2', color: 'var(--text-muted)', fontSize: '0.7rem' }}>
-                  Timestamp: {currentPoint.timestamp}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
         {/* Historical Telemetry Logs Table */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem', background: '#ffffff' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
@@ -416,12 +276,12 @@ export default function TrackingHistoryTab({ initialVehicleId }) {
               {historyData.points.map((pt, idx) => (
                 <div 
                   key={idx}
-                  onClick={() => setPlaybackIndex(idx)}
+                  onClick={() => mapInstanceRef.current?.panTo([pt.latitude, pt.longitude])}
                   style={{
                     padding: '0.45rem 0.65rem',
                     borderRadius: 6,
-                    background: playbackIndex === idx ? '#eff6ff' : '#ffffff',
-                    border: `1px solid ${playbackIndex === idx ? '#3b82f6' : 'var(--border-color)'}`,
+                    background: '#ffffff',
+                    border: '1px solid var(--border-color)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
