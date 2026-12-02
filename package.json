@@ -3,11 +3,15 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "start": "node server/index.js",
     "server": "node server/index.js",
     "client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
+    "build:deploy": "npm install && npm --prefix client install --include=dev && npm --prefix client run build",
     "test": "node verify_all_requirements.js"
   },
   "keywords": [],
