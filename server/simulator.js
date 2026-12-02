@@ -292,40 +292,6 @@ class GpsSimulator {
         // ignore tick errors
       }
     }
-
-    // Check offline status after updating active vehicles
-    this.checkOfflineVehicles();
-  }
-
-  // Check vehicles with last_updated > 5 minutes (SRS 3.2.6 requirement)
-  checkOfflineVehicles() {
-    const offlineVehicles = db.prepare(`
-      SELECT * FROM vehicles
-      WHERE status NOT IN ('Inactive', 'Maintenance')
-        AND last_updated IS NOT NULL
-        AND (strftime('%s', 'now') - strftime('%s', last_updated)) > 300
-    `).all();
-
-    for (const ov of offlineVehicles) {
-      // Only log once per offline episode (avoid repeating while unread or before vehicle updates again)
-      const existingAlert = db.prepare(`
-        SELECT id FROM alerts
-        WHERE vehicle_id = ? AND alert_type = 'Offline / No Tracking'
-          AND (is_read = 0 OR created_at >= ?)
-      `).get(ov.id, ov.last_updated);
-
-      if (!existingAlert) {
-        db.prepare(`
-          INSERT INTO alerts (vehicle_id, alert_type, message, latitude, longitude, speed, severity, is_read, created_at)
-          VALUES (?, 'Offline / No Tracking', ?, ?, ?, 0.0, 'info', 0, datetime('now'))
-        `).run(
-          ov.id,
-          `Vehicle ${ov.reg_no} has ceased transmitting tracking data for over 5 minutes.`,
-          ov.current_latitude,
-          ov.current_longitude
-        );
-      }
-    }
   }
 
   // Trigger abnormal actions for demonstration purposes
@@ -366,14 +332,7 @@ class GpsSimulator {
       state.offline = !state.offline;
       this.simulatedState.set(vId, state);
       if (state.offline) {
-        // Set last_updated to 6 minutes ago to immediately trigger offline detection
-        db.prepare(`
-          UPDATE vehicles
-          SET last_updated = datetime('now', '-6 minutes')
-          WHERE id = ?
-        `).run(vId);
-        this.checkOfflineVehicles();
-        return { success: true, message: `Vehicle #${vId} GPS disconnected (simulating >5min offline).` };
+        return { success: true, message: `Vehicle #${vId} GPS disconnected.` };
       } else {
         return { success: true, message: `Vehicle #${vId} GPS signal re-established.` };
       }
