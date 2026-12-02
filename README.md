@@ -17,19 +17,18 @@ A web app to track vehicles on a map in real time. See where each vehicle is, ho
 
 ## Screenshots
 
-**Vehicle management**
 <img width="956" height="474" alt="Screenshot 2026-12-02 131724" src="https://github.com/user-attachments/assets/bffc3989-d065-40dc-812e-21ba57c6ed56" />
 
 
-**Route management**
+
 <img width="960" height="474" alt="Screenshot 2026-12-02 131733" src="https://github.com/user-attachments/assets/e601b382-c42d-471e-8d69-530dacba9741" />
 
 
-**Tracking history**
+
 <img width="960" height="474" alt="Screenshot 2026-12-02 131747" src="https://github.com/user-attachments/assets/b2cf1e3a-6e35-4ea1-9fc8-ff0184cbec6c" />
 
 
-**Reports**
+
 <img width="960" height="424" alt="Screenshot 2026-12-02 131801" src="https://github.com/user-attachments/assets/27b6c3d1-a035-4c5d-a093-ecd1244b709e" />
 
 ## Two ways to use it
