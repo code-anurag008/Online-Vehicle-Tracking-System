@@ -4,7 +4,6 @@ import {
   Truck, 
   MapPin, 
   History, 
-  Bell, 
   FileText, 
   Users, 
   Radio, 
@@ -24,8 +23,7 @@ export default function Navbar({
   user, 
   onLogout, 
   onOpenSimulator, 
-  simRunning, 
-  unreadAlertCount 
+  simRunning 
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -81,37 +79,6 @@ export default function Navbar({
         >
           <History size={16} />
           <span>History</span>
-        </button>
-
-        <button 
-          className={`nav-tab-btn ${currentTab === 'alerts' ? 'active' : ''}`}
-          onClick={() => setCurrentTab('alerts')}
-          title="Alerts and Notifications (DFD 6.0)"
-        >
-          <div style={{ position: 'relative' }}>
-            <Bell size={16} />
-            {unreadAlertCount > 0 && (
-              <span style={{
-                position: 'absolute',
-                top: -6,
-                right: -8,
-                background: '#f43f5e',
-                color: '#fff',
-                fontSize: '0.65rem',
-                fontWeight: 800,
-                borderRadius: '50%',
-                width: 16,
-                height: 16,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 6px #f43f5e'
-              }}>
-                {unreadAlertCount > 9 ? '9+' : unreadAlertCount}
-              </span>
-            )}
-          </div>
-          <span>Alerts</span>
         </button>
 
         <button 

@@ -5,7 +5,6 @@ import LiveTrackingTab from './components/LiveTrackingTab';
 import VehicleManagementTab from './components/VehicleManagementTab';
 import RouteManagementTab from './components/RouteManagementTab';
 import TrackingHistoryTab from './components/TrackingHistoryTab';
-import AlertsTab from './components/AlertsTab';
 import ReportsTab from './components/ReportsTab';
 import UserManagementTab from './components/UserManagementTab';
 import SimulatorModal from './components/SimulatorModal';
@@ -19,8 +18,6 @@ export default function App() {
   const [selectedHistoryVehicleId, setSelectedHistoryVehicleId] = useState(null);
   const [showSimulator, setShowSimulator] = useState(false);
   const [simRunning, setSimRunning] = useState(true);
-  const [unreadAlertCount, setUnreadAlertCount] = useState(0);
-  const [alertRefreshKey, setAlertRefreshKey] = useState(0);
 
   // Check auth session
   useEffect(() => {
@@ -43,26 +40,6 @@ export default function App() {
     window.addEventListener('auth-expired', handleExpired);
     return () => window.removeEventListener('auth-expired', handleExpired);
   }, []);
-
-  // Poll unread alert count
-  const updateAlertCount = async () => {
-    if (!user) return;
-    try {
-      const data = await api.getAlerts();
-      setUnreadAlertCount(data.counts?.unread || 0);
-    } catch (err) {}
-  };
-
-  useEffect(() => {
-    updateAlertCount();
-    const interval = setInterval(updateAlertCount, 3000);
-    return () => clearInterval(interval);
-  }, [user]);
-
-  const handleAlertsChanged = () => {
-    updateAlertCount();
-    setAlertRefreshKey(k => k + 1);
-  };
 
   const handleLogout = () => {
     if (IS_STATIC_MODE) return;
@@ -103,7 +80,6 @@ export default function App() {
         onLogout={handleLogout}
         onOpenSimulator={() => setShowSimulator(true)}
         simRunning={simRunning}
-        unreadAlertCount={unreadAlertCount}
       />
 
       <main className="main-content">
@@ -123,14 +99,6 @@ export default function App() {
           <TrackingHistoryTab initialVehicleId={selectedHistoryVehicleId} />
         )}
 
-        {currentTab === 'alerts' && (
-          <AlertsTab
-            onTrackVehicle={handleJumpToTrack}
-            onAlertsUpdated={(cnt) => setUnreadAlertCount(cnt)}
-            refreshKey={alertRefreshKey}
-          />
-        )}
-
         {currentTab === 'reports' && (
           <ReportsTab />
         )}
@@ -146,7 +114,6 @@ export default function App() {
         onClose={() => setShowSimulator(false)}
         simRunning={simRunning}
         onToggleSim={handleToggleSim}
-        onAlertsChanged={handleAlertsChanged}
       />
     </div>
   );
