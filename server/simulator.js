@@ -202,9 +202,6 @@ class GpsSimulator {
   tick() {
     if (!this.isRunning) return;
 
-    // Check offline status for any vehicle that has not updated for > 5 min
-    this.checkOfflineVehicles();
-
     // Move active moving vehicles
     const vehicles = db.prepare(`
       SELECT v.*, r.waypoints, r.name as route_name, r.route_tolerance_meters
@@ -295,26 +292,29 @@ class GpsSimulator {
         // ignore tick errors
       }
     }
+
+    // Check offline status after updating active vehicles
+    this.checkOfflineVehicles();
   }
 
   // Check vehicles with last_updated > 5 minutes (SRS 3.2.6 requirement)
   checkOfflineVehicles() {
     const offlineVehicles = db.prepare(`
       SELECT * FROM vehicles
-      WHERE status != 'Inactive'
+      WHERE status NOT IN ('Inactive', 'Maintenance')
         AND last_updated IS NOT NULL
         AND (strftime('%s', 'now') - strftime('%s', last_updated)) > 300
     `).all();
 
     for (const ov of offlineVehicles) {
-      // Check if alert already logged in the last 15 minutes to prevent spam
-      const recentAlert = db.prepare(`
+      // Only log once per offline episode (avoid repeating while unread or before vehicle updates again)
+      const existingAlert = db.prepare(`
         SELECT id FROM alerts
         WHERE vehicle_id = ? AND alert_type = 'Offline / No Tracking'
-          AND (strftime('%s', 'now') - strftime('%s', created_at)) < 900
-      `).get(ov.id);
+          AND (is_read = 0 OR created_at >= ?)
+      `).get(ov.id, ov.last_updated);
 
-      if (!recentAlert) {
+      if (!existingAlert) {
         db.prepare(`
           INSERT INTO alerts (vehicle_id, alert_type, message, latitude, longitude, speed, severity, is_read, created_at)
           VALUES (?, 'Offline / No Tracking', ?, ?, ?, 0.0, 'info', 0, datetime('now'))
